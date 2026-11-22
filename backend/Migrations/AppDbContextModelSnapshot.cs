@@ -289,6 +289,42 @@ namespace backend.Migrations
                     b.ToTable("roles");
                 });
 
+            modelBuilder.Entity("backend.Model.Room", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("name");
+
+                    b.Property<int>("RowCount")
+                        .HasColumnType("int")
+                        .HasColumnName("row_count");
+
+                    b.Property<int>("SeatsPerRow")
+                        .HasColumnType("int")
+                        .HasColumnName("seats_per_row");
+
+                    b.Property<long>("TheaterId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("theater_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TheaterId", "Name")
+                        .IsUnique()
+                        .HasDatabaseName("unique_room_name");
+
+                    b.ToTable("room");
+                });
+
             modelBuilder.Entity("backend.Model.Seat", b =>
                 {
                     b.Property<long>("Id")
@@ -346,6 +382,10 @@ namespace backend.Migrations
                         .HasColumnType("decimal(18,2)")
                         .HasColumnName("price");
 
+                    b.Property<long>("RoomId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("room_id");
+
                     b.Property<DateTime>("ShowDate")
                         .HasColumnType("date")
                         .HasColumnName("show_date");
@@ -353,10 +393,6 @@ namespace backend.Migrations
                     b.Property<TimeSpan>("ShowTime")
                         .HasColumnType("time")
                         .HasColumnName("show_time");
-
-                    b.Property<long>("TheaterId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("theater_id");
 
                     b.Property<int>("TotalSeats")
                         .HasColumnType("int")
@@ -366,7 +402,7 @@ namespace backend.Migrations
 
                     b.HasIndex("MovieId");
 
-                    b.HasIndex("TheaterId");
+                    b.HasIndex("RoomId");
 
                     b.ToTable("showtime");
                 });
@@ -379,10 +415,6 @@ namespace backend.Migrations
                         .HasColumnName("id");
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<long>("id"));
-
-                    b.Property<int>("capacity")
-                        .HasColumnType("int")
-                        .HasColumnName("capacity");
 
                     b.Property<string>("location")
                         .HasColumnType("longtext")
@@ -465,6 +497,17 @@ namespace backend.Migrations
                     b.Navigation("Showtime");
                 });
 
+            modelBuilder.Entity("backend.Model.Room", b =>
+                {
+                    b.HasOne("backend.Model.Theater", "Theater")
+                        .WithMany("Rooms")
+                        .HasForeignKey("TheaterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Theater");
+                });
+
             modelBuilder.Entity("backend.Model.Seat", b =>
                 {
                     b.HasOne("backend.Model.Reservation", "Reservation")
@@ -490,15 +533,15 @@ namespace backend.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("backend.Model.Theater", "Theater")
-                        .WithMany()
-                        .HasForeignKey("TheaterId")
+                    b.HasOne("backend.Model.Room", "Room")
+                        .WithMany("Showtimes")
+                        .HasForeignKey("RoomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Movie");
 
-                    b.Navigation("Theater");
+                    b.Navigation("Room");
                 });
 
             modelBuilder.Entity("backend.Model.User", b =>
@@ -522,9 +565,19 @@ namespace backend.Migrations
                     b.Navigation("Users");
                 });
 
+            modelBuilder.Entity("backend.Model.Room", b =>
+                {
+                    b.Navigation("Showtimes");
+                });
+
             modelBuilder.Entity("backend.Model.Showtime", b =>
                 {
                     b.Navigation("Seats");
+                });
+
+            modelBuilder.Entity("backend.Model.Theater", b =>
+                {
+                    b.Navigation("Rooms");
                 });
 #pragma warning restore 612, 618
         }

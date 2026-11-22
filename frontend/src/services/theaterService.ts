@@ -1,5 +1,5 @@
 import instance from '@/config/axios';
-import type { Theater } from '@/types/Theater';
+import type { Theater, TheaterPayload } from '@/types/Theater';
 import { mapPagedResult, toPagedParams, type PagedQuery, type PagedResult } from '@/types/Pagination';
 
 function toTheater(t: any): Theater {
@@ -7,7 +7,8 @@ function toTheater(t: any): Theater {
     id: Number(t.id),
     name: String(t.name ?? ''),
     location: String(t.location ?? ''),
-    capacity: typeof t.capacity === 'number' ? t.capacity : (Number(t.capacity) || 0),
+    roomCount: Number(t.roomCount) || 0,
+    capacity: Number(t.capacity) || 0,
   };
 }
 
@@ -31,14 +32,14 @@ export const theaterService = {
     return payload ? toTheater(payload) : null;
   },
 
-  async createTheater(payload: Omit<Theater, 'id'>): Promise<Theater> {
+  async createTheater(payload: TheaterPayload): Promise<Theater> {
     const res = await instance.post('/theater', payload);
     const created = res.data?.data;
     if (!created) throw new Error('Create theater failed');
     return toTheater(created);
   },
 
-  async updateTheater(id: number, payload: Omit<Theater, 'id'>): Promise<Theater> {
+  async updateTheater(id: number, payload: TheaterPayload): Promise<Theater> {
     const body = { ...payload, id: Number(id) };
     const res = await instance.put(`/theater/${encodeURIComponent(String(id))}`, body);
     const updated = res.data?.data;

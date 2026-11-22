@@ -37,6 +37,7 @@ namespace backend.DTO.Reservation
         public string? MovieName { get; set; }
         public string? MoviePoster { get; set; }
         public string? TheaterName { get; set; }
+        public string? RoomName { get; set; }
         public List<SeatDto> Seats { get; set; } = new List<SeatDto>();
     }
 }

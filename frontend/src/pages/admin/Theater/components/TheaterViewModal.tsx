@@ -33,7 +33,13 @@ const TheaterViewModal: React.FC<TheaterViewModalProps> = ({
       <Form.Item label="Địa điểm">
         <Input readOnly value={viewForm.getFieldValue("location") ?? ""} />
       </Form.Item>
-      <Form.Item label="Sức chứa">
+      <Form.Item label="Số phòng chiếu">
+        <Input
+          readOnly
+          value={String(viewForm.getFieldValue("roomCount") ?? "")}
+        />
+      </Form.Item>
+      <Form.Item label="Sức chứa (tổng ghế các phòng)">
         <Input
           readOnly
           value={String(viewForm.getFieldValue("capacity") ?? "")}

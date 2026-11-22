@@ -1,8 +1,6 @@
-﻿
-using backend.DTO.Common;
+﻿using backend.DTO.Common;
 using backend.Data;
 using backend.Helpers;
-using backend.DTO;
 using backend.DTO.Seat;
 using backend.DTO.Showtime;
 using backend.Exceptions;
@@ -10,13 +8,13 @@ using backend.Model;
 using backend.Service.Interfaces;
 using backend.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
-using System.Reflection.Metadata.Ecma335;
-using System.Security.Cryptography.X509Certificates;
 
 namespace backend.Services.Implementations
 {
     public class ShowtimeService : IShowtimeService
     {
+        private const int CleaningMinutes = 15;
+
         private readonly AppDbContext _db;
         private readonly ISeatService _seatService;
 
@@ -30,29 +28,13 @@ namespace backend.Services.Implementations
         {
             var list = await _db.Showtimes
                                 .AsNoTracking()
+                                .Include(s => s.Room)
                                 .Include(s => s.Seats)
                                 .OrderBy(s => s.ShowDate)
                                 .ThenBy(s => s.ShowTime)
                                 .ToListAsync();
 
-            return list.Select(s => new ShowtimeDto
-            {
-                Id = s.Id,
-                MovieId = s.MovieId,
-                TheaterId = s.TheaterId,
-                ShowDate = s.ShowDate,
-                ShowTimeValue = s.ShowTime,
-                Price = s.Price,
-                TotalSeats = s.TotalSeats,
-                AvailableSeats = s.AvailableSeats,
-                Seats = s.Seats?.Select(se => new SeatDto
-                {
-                    Id = se.Id,
-                    ShowtimeId = se.ShowtimeId,
-                    SeatNumber = se.SeatNumber,
-                    IsReserved = se.IsReserved
-                }).ToList()
-            });
+            return list.Select(s => MapToDto(s));
         }
 
         public async Task<PagedResult<ShowtimeDto>> GetPagedAsync(PagedQuery query)
@@ -62,220 +44,118 @@ namespace backend.Services.Implementations
             if (query.Keyword is { } kw)
             {
                 q = q.Where(s => (s.Movie.title != null && s.Movie.title.Contains(kw)) ||
-                                 (s.Theater.name != null && s.Theater.name.Contains(kw)));
+                                 (s.Room.Theater.name != null && s.Room.Theater.name.Contains(kw)) ||
+                                 s.Room.Name.Contains(kw));
             }
 
-            // Danh sách admin không cần chi tiết từng ghế
-            return await q
+            var paged = await q
+                .Include(s => s.Room)
                 .OrderByDescending(s => s.ShowDate)
                 .ThenByDescending(s => s.ShowTime)
-                .Select(s => new ShowtimeDto
-                {
-                    Id = s.Id,
-                    MovieId = s.MovieId,
-                    TheaterId = s.TheaterId,
-                    ShowDate = s.ShowDate,
-                    ShowTimeValue = s.ShowTime,
-                    Price = s.Price,
-                    TotalSeats = s.TotalSeats,
-                    AvailableSeats = s.AvailableSeats
-                })
                 .ToPagedResultAsync(query);
+
+            return paged.Map(s => MapToDto(s, includeSeats: false));
         }
-
-
 
         public async Task<ShowtimeDto> GetByIdAsync(long id)
         {
             var s = await _db.Showtimes.AsNoTracking()
+                        .Include(x => x.Room)
                         .Include(x => x.Seats)
                         .FirstOrDefaultAsync(x => x.Id == id)
                         ?? throw ShowtimeNotFound();
 
-            return new ShowtimeDto
-            {
-                Id = s.Id,
-                MovieId = s.MovieId,
-                TheaterId = s.TheaterId,
-                ShowDate = s.ShowDate,
-                ShowTimeValue = s.ShowTime,
-                Price = s.Price,
-                TotalSeats = s.TotalSeats,
-                AvailableSeats = s.AvailableSeats,
-                Seats = s.Seats?.Select(se => new SeatDto
-                {
-                    Id = se.Id,
-                    ShowtimeId = se.ShowtimeId,
-                    SeatNumber = se.SeatNumber,
-                    IsReserved = se.IsReserved
-                }).ToList(),
-            };
+            return MapToDto(s);
         }
 
         public async Task<IEnumerable<ShowtimeDto>> GetByMovieAsync(long movieId)
         {
             var list = await _db.Showtimes.AsNoTracking()
-                            .Where(x => x.MovieId == movieId).Include(x => x.Seats)
+                            .Where(x => x.MovieId == movieId)
+                            .Include(x => x.Room)
+                            .Include(x => x.Seats)
                             .OrderBy(x => x.ShowDate).ThenBy(x => x.ShowTime)
                             .ToListAsync();
 
-            return list.Select(s => new ShowtimeDto
-            {
-                Id = s.Id,
-                MovieId = s.MovieId,
-                TheaterId = s.TheaterId,
-                ShowDate = s.ShowDate,
-                ShowTimeValue = s.ShowTime,
-                Price = s.Price,
-                TotalSeats = s.TotalSeats,
-                AvailableSeats = s.AvailableSeats,
-                Seats = s.Seats?.Select(se => new SeatDto
-                {
-                    Id = se.Id,
-                    ShowtimeId = se.ShowtimeId,
-                    SeatNumber = se.SeatNumber,
-                    IsReserved = se.IsReserved
-                }).ToList(),
-            });
+            return list.Select(s => MapToDto(s));
         }
 
         public async Task<IEnumerable<ShowtimeDto>> GetByTheaterAsync(long theaterId)
         {
             var list = await _db.Showtimes.AsNoTracking()
-                            .Where(x => x.TheaterId == theaterId).Include(x => x.Seats)
+                            .Where(x => x.Room.TheaterId == theaterId)
+                            .Include(x => x.Room)
+                            .Include(x => x.Seats)
                             .OrderBy(x => x.ShowDate).ThenBy(x => x.ShowTime)
                             .ToListAsync();
 
-            return list.Select(s => new ShowtimeDto
-            {
-                Id = s.Id,
-                MovieId = s.MovieId,
-                TheaterId = s.TheaterId,
-                ShowDate = s.ShowDate,
-                ShowTimeValue = s.ShowTime,
-                Price = s.Price,
-                TotalSeats = s.TotalSeats,
-                AvailableSeats = s.AvailableSeats,
-                Seats = s.Seats?.Select(se => new SeatDto
-                {
-                    Id = se.Id,
-                    ShowtimeId = se.ShowtimeId,
-                    SeatNumber = se.SeatNumber,
-                   IsReserved = se.IsReserved
-                }).ToList(),
-            });
+            return list.Select(s => MapToDto(s));
         }
 
         public async Task<ShowtimeDto> CreateAsync(ShowtimeDto dto)
         {
-            await EnsureShowDateWithinRunAsync(dto.MovieId, dto.ShowDate);
-
-            var theater = await _db.Theaters.FirstOrDefaultAsync(t => t.id == dto.TheaterId);
-            if (theater == null) throw TheaterNotFound();
-            if (dto.TotalSeats > theater.capacity)
-            {
-                throw new BadRequestException($"Số ghế ({dto.TotalSeats}) không được vượt quá sức chứa của rạp ({theater.capacity}).");
-            }
-
-
+            var duration = await GetMovieDurationAsync(dto.MovieId, dto.ShowDate);
+            var room = await _db.Rooms.FirstOrDefaultAsync(r => r.Id == dto.RoomId) ?? throw RoomNotFound();
             var time = DateTimeHelper.ParseTimeOrThrow(dto.ShowTime, "Giờ chiếu");
 
+            await EnsureRoomAvailableAsync(room, dto.ShowDate.Date, time, duration, null);
+
+            var seats = BuildSeats(room);
             var entity = new Showtime
             {
                 MovieId = dto.MovieId,
-                TheaterId = dto.TheaterId,
+                Room = room,
                 ShowDate = dto.ShowDate.Date,
                 ShowTime = time,
                 Price = dto.Price,
-                TotalSeats = dto.TotalSeats,
-                AvailableSeats = dto.TotalSeats,
-                Seats = new List<Seat>()
+                TotalSeats = seats.Count,
+                AvailableSeats = seats.Count,
+                Seats = seats
             };
-
-
-            int totalSeats = dto.TotalSeats;
-            for (int i = 1; i <= totalSeats; i++)
-            {
-                entity.Seats.Add(new Seat
-                {
-                    SeatNumber = $"{(char)('A' + ((i - 1) / 10))}{((i - 1) % 10) + 1}",
-                    IsReserved = false
-                });
-                
-            }
 
             _db.Showtimes.Add(entity);
             await _db.SaveChangesAsync();
 
-            var result = new ShowtimeDto
-            {
-                Id = entity.Id,
-                MovieId = entity.MovieId,
-                TheaterId = entity.TheaterId,
-                ShowDate = entity.ShowDate,
-                ShowTimeValue = entity.ShowTime,
-                Price = entity.Price,
-                TotalSeats = entity.TotalSeats,
-                AvailableSeats = entity.AvailableSeats,
-                Seats = entity.Seats?.Select(se => new SeatDto
-                {
-                    Id = se.Id,
-                    ShowtimeId = se.ShowtimeId,
-                    SeatNumber = se.SeatNumber,
-                    IsReserved = se.IsReserved
-                }).ToList(),
-            };
-
-            return result;
+            return MapToDto(entity);
         }
 
         public async Task<ShowtimeDto> UpdateAsync(long id, ShowtimeDto dto)
         {
             var existing = await _db.Showtimes
+                                    .Include(s => s.Room)
                                     .Include(s => s.Seats)
                                     .FirstOrDefaultAsync(s => s.Id == id)
                                     ?? throw ShowtimeNotFound();
 
-            await EnsureShowDateWithinRunAsync(dto.MovieId, dto.ShowDate);
+            var duration = await GetMovieDurationAsync(dto.MovieId, dto.ShowDate);
+            var time = DateTimeHelper.ParseTimeOrThrow(dto.ShowTime, "Giờ chiếu");
 
-            var theaterExists = await _db.Theaters.AnyAsync(t => t.id == dto.TheaterId);
-            if (!theaterExists)
+            if (existing.RoomId != dto.RoomId)
             {
-                throw TheaterNotFound();
+                if (existing.Seats.Any(se => se.IsReserved || se.ReservationId != null))
+                    throw new ConflictException("Suất chiếu đã có vé đặt, không thể đổi phòng chiếu.");
+
+                var room = await _db.Rooms.FirstOrDefaultAsync(r => r.Id == dto.RoomId) ?? throw RoomNotFound();
+                var seats = BuildSeats(room);
+
+                _db.Seats.RemoveRange(existing.Seats);
+                existing.Room = room;
+                existing.Seats = seats;
+                existing.TotalSeats = seats.Count;
+                existing.AvailableSeats = seats.Count;
             }
 
-            var parsedTime = DateTimeHelper.ParseTimeOrThrow(dto.ShowTime, "Giờ chiếu");
+            await EnsureRoomAvailableAsync(existing.Room, dto.ShowDate.Date, time, duration, id);
 
             existing.MovieId = dto.MovieId;
-            existing.TheaterId = dto.TheaterId;
             existing.ShowDate = dto.ShowDate.Date;
-            existing.ShowTime = parsedTime;
+            existing.ShowTime = time;
             existing.Price = dto.Price;
 
             await _db.SaveChangesAsync();
 
-            var result = new ShowtimeDto
-            {
-                Id = existing.Id,
-                MovieId = existing.MovieId,
-                TheaterId = existing.TheaterId,
-                ShowDate = existing.ShowDate,
-                ShowTimeValue = existing.ShowTime,
-                Price = existing.Price,
-                TotalSeats = existing.TotalSeats,
-                AvailableSeats = existing.AvailableSeats,
-                Seats = existing.Seats?.Select(se => new SeatDto
-                {
-                    Id = se.Id,
-                    ShowtimeId = se.ShowtimeId,
-                    SeatNumber = se.SeatNumber,
-                    IsReserved = se.IsReserved
-                }).ToList()
-            };
-
-            return result;
+            return MapToDto(existing);
         }
-
 
         public async Task DeleteAsync(long id)
         {
@@ -286,11 +166,11 @@ namespace backend.Services.Implementations
             await _db.SaveChangesAsync();
         }
 
-        private async Task EnsureShowDateWithinRunAsync(long movieId, DateTime showDate)
+        private async Task<int> GetMovieDurationAsync(long movieId, DateTime showDate)
         {
             var movie = await _db.Movies.AsNoTracking()
                 .Where(m => m.id == movieId)
-                .Select(m => new { m.endDate })
+                .Select(m => new { m.endDate, m.duration })
                 .FirstOrDefaultAsync()
                 ?? throw new NotFoundException("Không tìm thấy phim.");
 
@@ -299,12 +179,79 @@ namespace backend.Services.Implementations
                 throw new BadRequestException(
                     $"Ngày chiếu không được sau ngày kết thúc chiếu của phim ({DateTimeHelper.FormatDate(end)}).");
             }
+
+            return movie.duration;
         }
+
+        private async Task EnsureRoomAvailableAsync(Room room, DateTime showDate, TimeSpan showTime, int durationMinutes, long? excludeId)
+        {
+            var start = showDate + showTime;
+            var end = start.AddMinutes(durationMinutes + CleaningMinutes);
+
+            // Suất chiếu khuya có thể kéo sang ngày hôm sau nên phải xét cả ngày liền trước và liền sau
+            var from = showDate.AddDays(-1);
+            var to = showDate.AddDays(1);
+
+            var others = await _db.Showtimes.AsNoTracking()
+                .Where(s => s.RoomId == room.Id && s.Id != excludeId && s.ShowDate >= from && s.ShowDate <= to)
+                .Select(s => new { s.ShowDate, s.ShowTime, s.Movie.title, s.Movie.duration })
+                .ToListAsync();
+
+            foreach (var other in others)
+            {
+                var otherStart = other.ShowDate.Date + other.ShowTime;
+                var otherEnd = otherStart.AddMinutes(other.duration + CleaningMinutes);
+
+                if (start < otherEnd && otherStart < end)
+                {
+                    throw new ConflictException(
+                        $"{room.Name} đã có suất chiếu \"{other.title}\" lúc {DateTimeHelper.FormatTime(other.ShowTime)} " +
+                        $"ngày {DateTimeHelper.FormatDate(other.ShowDate)}, phòng chỉ trống lại từ {DateTimeHelper.FormatTime(otherEnd.TimeOfDay)} " +
+                        $"(đã tính {CleaningMinutes} phút dọn phòng).");
+                }
+            }
+        }
+
+        private static List<Seat> BuildSeats(Room room)
+        {
+            var seats = new List<Seat>(room.RowCount * room.SeatsPerRow);
+
+            for (var row = 0; row < room.RowCount; row++)
+            {
+                for (var number = 1; number <= room.SeatsPerRow; number++)
+                {
+                    seats.Add(new Seat { SeatNumber = $"{(char)('A' + row)}{number}" });
+                }
+            }
+
+            return seats;
+        }
+
+        private static ShowtimeDto MapToDto(Showtime s, bool includeSeats = true) => new()
+        {
+            Id = s.Id,
+            MovieId = s.MovieId,
+            RoomId = s.RoomId,
+            RoomName = s.Room.Name,
+            TheaterId = s.Room.TheaterId,
+            ShowDate = s.ShowDate,
+            ShowTimeValue = s.ShowTime,
+            Price = s.Price,
+            TotalSeats = s.TotalSeats,
+            AvailableSeats = s.AvailableSeats,
+            Seats = includeSeats
+                ? s.Seats.Select(se => new SeatDto
+                {
+                    Id = se.Id,
+                    ShowtimeId = se.ShowtimeId,
+                    SeatNumber = se.SeatNumber,
+                    IsReserved = se.IsReserved
+                }).ToList()
+                : null
+        };
 
         private static NotFoundException ShowtimeNotFound() => new("Không tìm thấy suất chiếu.");
 
-        private static NotFoundException TheaterNotFound() => new("Không tìm thấy rạp.");
-
-
+        private static NotFoundException RoomNotFound() => new("Không tìm thấy phòng chiếu.");
     }
 }

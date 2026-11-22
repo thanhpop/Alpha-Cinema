@@ -16,7 +16,6 @@ namespace backend.Model
         [Column("location")]
         public string? location { get; set; }
 
-        [Column("capacity")]
-        public int capacity { get; set; }
+        public ICollection<Room> Rooms { get; set; } = new List<Room>();
     }
 }

@@ -39,6 +39,14 @@ const ReservationDetailModal: React.FC<ReservationDetailModalProps> = ({
           {reservation.showDateTimeText ?? "-"}
         </Descriptions.Item>
 
+        <Descriptions.Item label="Rạp">
+          {reservation.theaterName ?? "-"}
+        </Descriptions.Item>
+
+        <Descriptions.Item label="Phòng chiếu">
+          {reservation.roomName ?? "-"}
+        </Descriptions.Item>
+
         <Descriptions.Item label="Trạng thái">
           <Tag
             color={

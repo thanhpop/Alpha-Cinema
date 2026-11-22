@@ -16,6 +16,8 @@ import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { movieService } from "@/services/movieService";
 import { theaterService } from "@/services/theaterService";
+import { roomService } from "@/services/roomService";
+import type { Room } from "@/types/Room";
 
 import { showtimeService, type Showtime } from "@/services/showtimeService";
 import { usePagedList } from "@/hooks/usePagedList";
@@ -41,21 +43,27 @@ const AdminShowtimeHookPage: React.FC = () => {
   const [editing, setEditing] = useState<Showtime | null>(null);
   const [movies, setMovies] = useState<any[]>([]);
   const [theaters, setTheaters] = useState<any[]>([]);
+  const [rooms, setRooms] = useState<Room[]>([]);
   const [form] = Form.useForm();
 
-  // Danh sách đầy đủ phim / rạp cho dropdown và hiển thị tên, poster
+  // Danh sách đầy đủ phim / rạp / phòng cho dropdown và hiển thị tên, poster
   useEffect(() => {
     let mounted = true;
 
-    Promise.all([movieService.getMovies(), theaterService.getTheaters()])
-      .then(([m, t]) => {
+    Promise.all([
+      movieService.getMovies(),
+      theaterService.getTheaters(),
+      roomService.getRooms(),
+    ])
+      .then(([m, t, r]) => {
         if (!mounted) return;
         setMovies(m);
         setTheaters(t);
+        setRooms(r);
       })
       .catch((err) => {
         console.error(err);
-        message.error("Lỗi tải danh sách phim / rạp");
+        message.error("Lỗi tải danh sách phim / rạp / phòng chiếu");
       });
 
     return () => {
@@ -66,7 +74,7 @@ const AdminShowtimeHookPage: React.FC = () => {
   const openAddModal = () => {
     form.resetFields();
     setEditing(null);
-    form.setFieldsValue({ price: 0, totalSeats: 30 });
+    form.setFieldsValue({ price: 0 });
     setIsEditModalVisible(true);
   };
 
@@ -75,10 +83,10 @@ const AdminShowtimeHookPage: React.FC = () => {
     form.setFieldsValue({
       movieId: record.movieId,
       theaterId: record.theaterId,
+      roomId: record.roomId,
       showDate: dayjs(record.showDateIso, "YYYY-MM-DD"),
       showTime: dayjs(record.showTime, "HH:mm"),
       price: record.price,
-      totalSeats: record.totalSeats,
     });
     setIsEditModalVisible(true);
   };
@@ -93,31 +101,21 @@ const AdminShowtimeHookPage: React.FC = () => {
     try {
       const values = await form.validateFields();
 
-      const payloadBase = {
+      const payload = {
         movieId: Number(values.movieId),
-        theaterId: Number(values.theaterId),
+        roomId: Number(values.roomId),
         showDate: dayjs(values.showDate).format("YYYY-MM-DD"),
         showTime: dayjs(values.showTime).format("HH:mm"),
         price: Number(values.price),
-        totalSeats: Number(values.totalSeats),
       };
 
       setSaving(true);
 
       if (editing) {
-        const prevAvailable = editing.availableSeats ?? 0;
-
-        await showtimeService.update(editing.id!, {
-          ...payloadBase,
-          availableSeats: Math.min(prevAvailable, payloadBase.totalSeats),
-        });
-
+        await showtimeService.update(editing.id!, payload);
         message.success("Cập nhật thành công");
       } else {
-        await showtimeService.create({
-          ...payloadBase,
-          availableSeats: payloadBase.totalSeats,
-        });
+        await showtimeService.create(payload);
         message.success("Tạo lịch chiếu thành công");
       }
 
@@ -180,6 +178,7 @@ const AdminShowtimeHookPage: React.FC = () => {
       dataIndex: "theaterId",
       render: (id) => theaters.find((t) => t.id === id)?.name || id,
     },
+    { title: "Phòng", dataIndex: "roomName" },
     {
       // Backend đã trả về dd/MM/yyyy, chỉ hiển thị.
       title: "Ngày chiếu",
@@ -224,7 +223,7 @@ const AdminShowtimeHookPage: React.FC = () => {
         <Row style={{ width: "100%" }} align="middle" gutter={12}>
           <Col>
             <Input.Search
-              placeholder="Tên phim hoặc rạp"
+              placeholder="Tên phim, rạp hoặc phòng"
               allowClear
               onSearch={(v) => setFilters({ search: v })}
               enterButton
@@ -254,6 +253,7 @@ const AdminShowtimeHookPage: React.FC = () => {
         form={form}
         movies={movies}
         theaters={theaters}
+        rooms={rooms}
         onOk={handleSave}
         onCancel={closeEditModal}
       />

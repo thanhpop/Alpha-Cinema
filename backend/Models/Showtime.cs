@@ -13,8 +13,8 @@ namespace backend.Model
         [Column("movie_id")]
         public long MovieId { get; set; }
 
-        [Column("theater_id")]
-        public long TheaterId { get; set; }
+        [Column("room_id")]
+        public long RoomId { get; set; }
 
         [Column("show_date", TypeName = "date")]
         public DateTime ShowDate { get; set; }
@@ -31,7 +31,7 @@ namespace backend.Model
         [Column("available_seats")]
         public int AvailableSeats { get; set; }
         public Movie Movie { get; set; } = null!;
-        public Theater Theater { get; set; } = null!;
+        public Room Room { get; set; } = null!;
 
 
         public virtual ICollection<Seat> Seats { get; set; } = new List<Seat>();

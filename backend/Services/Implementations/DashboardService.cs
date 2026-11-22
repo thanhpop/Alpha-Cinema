@@ -79,8 +79,7 @@ namespace backend.Service.Implementations
                 .ToListAsync();
 
             var theaterPerformance = await _db.Showtimes
-                .Include(s => s.Theater)
-                .GroupBy(s => new { s.Theater.name, s.Theater.location })
+                .GroupBy(s => new { s.Room.Theater.name, s.Room.Theater.location })
                 .Select(g => new TheaterPerformanceDTO
                 {
                     TheaterName = g.Key.name!,

@@ -11,8 +11,8 @@ namespace backend.DTO.Theater
 
         public string? Location { get; set; }
 
-        [Required(ErrorMessage = "Vui lòng nhập sức chứa.")]
-        [Range(0, 1000, ErrorMessage = "Sức chứa phải từ 0 đến 1000 ghế.")]
+        public int RoomCount { get; set; }
+
         public int Capacity { get; set; }
     }
 }

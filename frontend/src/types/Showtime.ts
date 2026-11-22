@@ -9,6 +9,8 @@ export interface Showtime {
   id: number;
   movieId: number;
   theaterId: number;
+  roomId: number;
+  roomName: string;
   showDate: string;
   showDateIso: string;
   showTime: string;

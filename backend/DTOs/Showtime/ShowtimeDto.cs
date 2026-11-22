@@ -15,7 +15,11 @@ namespace backend.DTO.Showtime
         [Required(ErrorMessage = "Vui lòng chọn phim.")]
         public long MovieId { get; set; }
 
-        [Required(ErrorMessage = "Vui lòng chọn rạp.")]
+        [Range(1, long.MaxValue, ErrorMessage = "Vui lòng chọn phòng chiếu.")]
+        public long RoomId { get; set; }
+
+        public string? RoomName { get; set; }
+
         public long TheaterId { get; set; }
 
         [JsonConverter(typeof(VnDateJsonConverter))]

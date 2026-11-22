@@ -13,6 +13,7 @@ namespace backend.Extensions
         {
             services.AddScoped<IEmailService, EmailService>();
             services.AddScoped<ITheaterService, TheaterService>();
+            services.AddScoped<IRoomService, RoomService>();
             services.AddScoped<IMovieService, MovieService>();
             services.AddScoped<ISeatService, SeatService>();
             services.AddScoped<IShowtimeService, ShowtimeService>();

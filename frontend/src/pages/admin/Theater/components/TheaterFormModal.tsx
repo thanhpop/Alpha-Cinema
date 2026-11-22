@@ -1,4 +1,4 @@
-import { Modal, Form, Input, InputNumber } from "antd";
+import { Modal, Form, Input } from "antd";
 import type { FormInstance } from "antd";
 import type { Theater } from "@/types/Theater";
 
@@ -26,7 +26,7 @@ const TheaterFormModal: React.FC<TheaterFormModalProps> = ({
     onOk={onOk}
     destroyOnHidden
   >
-    <Form form={form} layout="vertical" initialValues={{ capacity: 0 }}>
+    <Form form={form} layout="vertical">
       <Form.Item
         name="name"
         label="Tên rạp"
@@ -41,14 +41,6 @@ const TheaterFormModal: React.FC<TheaterFormModalProps> = ({
         rules={[{ required: true, message: "Vui lòng nhập địa điểm" }]}
       >
         <Input placeholder="" />
-      </Form.Item>
-
-      <Form.Item
-        name="capacity"
-        label="Sức chứa"
-        rules={[{ required: true, message: "Vui lòng nhập sức chứa" }]}
-      >
-        <InputNumber style={{ width: "100%" }} min={0} />
       </Form.Item>
     </Form>
   </Modal>

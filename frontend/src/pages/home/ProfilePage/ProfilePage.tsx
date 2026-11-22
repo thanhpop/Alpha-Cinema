@@ -159,7 +159,7 @@ const ProfilePage: React.FC = () => {
       // Backend đã format sẵn, chỉ hiển thị.
       bookingDate: r.reservationTime,
       showDate: r.showDateTimeText ?? "-",
-      theater: r.theaterName,
+      theater: r.roomName ? `${r.theaterName} - ${r.roomName}` : r.theaterName,
       seats: r.seats?.map((s) => s.seatNumber).join(", ") || "",
       total: r.totalPrice,
       status:

@@ -12,6 +12,7 @@ namespace backend.Data
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
 
         public DbSet<Theater> Theaters { get; set; } = null!;
+        public DbSet<Room> Rooms { get; set; } = null!;
         public DbSet<Movie> Movies { get; set; } = null!;
 
         public DbSet<Seat> Seats { get; set; } = null!;
@@ -58,6 +59,26 @@ namespace backend.Data
                       .HasColumnType("json")
                       .Metadata.SetValueComparer(stringListComparer);
 
+            });
+
+            modelBuilder.Entity<Room>(entity =>
+            {
+                entity.HasIndex(e => new { e.TheaterId, e.Name })
+                      .IsUnique()
+                      .HasDatabaseName("unique_room_name");
+
+                entity.HasOne(e => e.Theater)
+                      .WithMany(t => t.Rooms)
+                      .HasForeignKey(e => e.TheaterId)
+                      .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            modelBuilder.Entity<Showtime>(entity =>
+            {
+                entity.HasOne(e => e.Room)
+                      .WithMany(r => r.Showtimes)
+                      .HasForeignKey(e => e.RoomId)
+                      .OnDelete(DeleteBehavior.Cascade);
             });
 
             modelBuilder.Entity<Seat>(entity =>

@@ -20,6 +20,7 @@ import {
   CreditCardOutlined,
   UserOutlined,
   ClockCircleOutlined,
+  VideoCameraOutlined,
 } from "@ant-design/icons";
 
 import { showtimeService } from "@/services/showtimeService";
@@ -301,6 +302,12 @@ const BookingPage: React.FC = () => {
     }
   };
 
+  const seatsPerRow =
+    seats.reduce(
+      (max, s) => Math.max(max, parseInt(s.seatNumber.slice(1), 10) || 0),
+      0,
+    ) || 10;
+
   const ticketPrice = showtime?.price ?? 0;
   const totalPrice = selectedSeats.length * ticketPrice;
 
@@ -390,8 +397,13 @@ const BookingPage: React.FC = () => {
                   </Text>
                 </div>
 
-                <div className="flex justify-center overflow-x-auto pb-8">
-                  <div className="grid grid-cols-10 gap-2 md:gap-3">
+                <div className="overflow-x-auto pb-8">
+                  <div
+                    className="grid gap-2 md:gap-3 w-max mx-auto"
+                    style={{
+                      gridTemplateColumns: `repeat(${seatsPerRow}, max-content)`,
+                    }}
+                  >
                     {seats.map((seat) => {
                       const isSelected = selectedSeats.some(
                         (s) => s.id === seat.id,
@@ -581,6 +593,14 @@ const BookingPage: React.FC = () => {
                     </span>
                     <span className="text-gray-900 font-bold text-right">
                       {theater?.name}
+                    </span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-500 font-medium">
+                      <VideoCameraOutlined className="mr-2" /> Phòng chiếu
+                    </span>
+                    <span className="text-gray-900 font-bold text-right">
+                      {showtime?.roomName}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">

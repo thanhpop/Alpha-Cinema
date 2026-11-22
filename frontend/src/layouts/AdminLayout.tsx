@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Button, Dropdown, Layout, Menu, Modal } from "antd";
+import { Avatar, Button, Dropdown, Layout, Menu, Modal } from "antd";
 import type { MenuProps } from "antd";
 import {
   VideoCameraOutlined,
@@ -7,6 +7,7 @@ import {
   LockOutlined,
   DownOutlined,
   HomeOutlined,
+  AppstoreOutlined,
   CalendarOutlined,
   ProfileOutlined,
   UserOutlined,
@@ -48,6 +49,11 @@ const AdminLayout: React.FC = () => {
         key: "/admin/theater",
         icon: <HomeOutlined />,
         label: <Link to="/admin/theater">Rạp chiếu</Link>,
+      },
+      {
+        key: "/admin/rooms",
+        icon: <AppstoreOutlined />,
+        label: <Link to="/admin/rooms">Phòng chiếu</Link>,
       },
       {
         key: "/admin/showtime",
@@ -133,6 +139,11 @@ const AdminLayout: React.FC = () => {
                 gap: 8,
               }}
             >
+              <Avatar
+                size={32}
+                icon={<UserOutlined />}
+                style={{ backgroundColor: "#fff", color: "#1677ff" }}
+              />
               Xin chào, Admin
               <DownOutlined style={{ fontSize: 12 }} />
             </span>

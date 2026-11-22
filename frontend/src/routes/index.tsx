@@ -7,6 +7,7 @@ import MoviePage from "@/pages/admin/Movie/Movie";
 import NotFoundPage from "@/pages/error/error_404.tsx";
 import PaymentResult from "@/pages/home/PaymentResult/PaymentResult";
 import TheaterPage from "@/pages/admin/Theater/Theater";
+import RoomPage from "@/pages/admin/Room/Room";
 import Showtime from "@/pages/admin/Showtime/Showtime";
 import HomePage from "@/pages/home/Home/Home";
 import Auth from "@/pages/auth/Auth.tsx";
@@ -55,6 +56,7 @@ const AppRoutes: React.FC = () => {
           <Route index element={<AdminDashboard />} />
           <Route path="movie" element={<MoviePage />} />
           <Route path="theater" element={<TheaterPage />} />
+          <Route path="rooms" element={<RoomPage />} />
           <Route path="showtime" element={<Showtime />} />
           <Route path="reservations" element={<ReservationPage />} />
           <Route path="users" element={<UserManagementPage />} />

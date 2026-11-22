@@ -12,6 +12,8 @@ export interface Showtime {
   id: number;
   movieId: number;
   theaterId: number;
+  roomId: number;
+  roomName: string;
   showDate: string;
   showDateIso: string;
   showTime: string;
@@ -27,6 +29,8 @@ function toShowtime(s: any): Showtime {
     id: Number(s.id),
     movieId: Number(s.movieId),
     theaterId: Number(s.theaterId),
+    roomId: Number(s.roomId),
+    roomName: String(s.roomName ?? ""),
     showDate: String(s.showDate ?? ""),
     showDateIso: String(s.showDateIso ?? ""),
     showTime: String(s.showTime ?? ""),

@@ -43,7 +43,8 @@ namespace backend.Service.Implementations
             ShowTimeValue = r.Showtime.ShowTime,
             MovieName = r.Showtime.Movie.title,
             MoviePoster = r.Showtime.Movie.poster,
-            TheaterName = r.Showtime.Theater.name,
+            TheaterName = r.Showtime.Room.Theater.name,
+            RoomName = r.Showtime.Room.Name,
             StatusId = r.StatusId,
             StatusValue = MapStatus(r.StatusId),
             TotalPrice = r.TotalPrice,
@@ -113,7 +114,8 @@ namespace backend.Service.Implementations
             ShowTimeValue = r.Showtime.ShowTime,
             MovieName = r.Showtime.Movie.title,
             MoviePoster = r.Showtime.Movie.poster,
-            TheaterName = r.Showtime.Theater.name,
+            TheaterName = r.Showtime.Room.Theater.name,
+            RoomName = r.Showtime.Room.Name,
             StatusId = r.StatusId,
             StatusValue = MapStatus(r.StatusId),
             TotalPrice = r.TotalPrice,
@@ -319,7 +321,7 @@ namespace backend.Service.Implementations
             if (query.Keyword is { } kw)
                 q = q.Where(r => r.Id.Contains(kw) ||
                                  (r.Showtime.Movie.title != null && r.Showtime.Movie.title.Contains(kw)) ||
-                                 (r.Showtime.Theater.name != null && r.Showtime.Theater.name.Contains(kw)));
+                                 (r.Showtime.Room.Theater.name != null && r.Showtime.Room.Theater.name.Contains(kw)));
 
             return await q
                 .OrderByDescending(r => r.ReservationTime)

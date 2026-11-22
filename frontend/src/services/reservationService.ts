@@ -31,6 +31,7 @@ export interface ReservationResponse {
   movieName: string;
   moviePoster: string | null;
   theaterName: string;
+  roomName: string | null;
   seats?: SeatResponse[];
 }
 

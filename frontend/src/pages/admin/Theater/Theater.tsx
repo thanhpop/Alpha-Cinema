@@ -10,10 +10,11 @@ import {
   message,
   Spin,
 } from "antd";
+import { Link } from "react-router-dom";
 import AddButton from "@/components/AddButton";
 import TableActions from "@/components/TableActions";
 import type { ColumnsType } from "antd/es/table";
-import type { Theater } from "@/types/Theater";
+import type { Theater, TheaterPayload } from "@/types/Theater";
 import theaterService from "@/services/theaterService";
 import { usePagedList } from "@/hooks/usePagedList";
 import TheaterFormModal from "@/pages/admin/Theater/components/TheaterFormModal";
@@ -58,7 +59,6 @@ const AdminTheaterPage: React.FC = () => {
       id: record.id,
       name: record.name,
       location: record.location,
-      capacity: record.capacity,
     });
     setEditing(record);
     setIsEditModalVisible(true);
@@ -83,10 +83,9 @@ const AdminTheaterPage: React.FC = () => {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      const payload: Omit<Theater, "id"> = {
+      const payload: TheaterPayload = {
         name: values.name,
         location: values.location,
-        capacity: Number(values.capacity ?? 0),
       };
 
       if (editing && editing.id) {
@@ -124,10 +123,21 @@ const AdminTheaterPage: React.FC = () => {
     { title: "Tên rạp", dataIndex: "name", key: "name" },
     { title: "Địa điểm", dataIndex: "location", key: "location" },
     {
+      title: "Phòng chiếu",
+      key: "rooms",
+      width: 150,
+      render: (_, record) => (
+        <Link to={`/admin/rooms?theaterId=${record.id}`}>
+          {record.roomCount} phòng
+        </Link>
+      ),
+    },
+    {
       title: "Sức chứa",
       dataIndex: "capacity",
       key: "capacity",
       width: 140,
+      render: (v: number) => `${v} ghế`,
     },
     {
       title: "Hành động",
