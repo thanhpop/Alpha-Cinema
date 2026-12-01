@@ -11,7 +11,7 @@ import {
   faGenderless,
 } from "@fortawesome/free-solid-svg-icons";
 import { message, Tabs, Input, Button, DatePicker, Select } from "antd";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import { useAuth } from "@/context/AuthContext";
 import { authService } from "@/services/authService";
@@ -38,7 +38,9 @@ interface RegisterForm {
 const Auth: React.FC = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState<string>("login");
+  const { pathname } = useLocation();
+  const activeTab = pathname === "/register" ? "register" : "login";
+  const setActiveTab = (key: string) => navigate(`/${key}`, { replace: true });
 
   const [loginForm, setLoginForm] = useState<LoginForm>({
     username: "",

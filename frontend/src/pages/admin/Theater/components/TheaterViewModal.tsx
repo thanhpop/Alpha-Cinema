@@ -1,14 +1,11 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { Modal, Form, Input, Button, Table, Typography, message } from "antd";
 import type { FormInstance } from "antd";
 import type { ColumnsType } from "antd/es/table";
-import TableActions from "@/components/TableActions";
 import roomService from "@/services/roomService";
 import type { Room } from "@/types/Room";
 import type { Theater } from "@/types/Theater";
 import { getErrorMessage } from "@/utils/getErrorMessage";
-import RoomSeatsModal from "@/pages/admin/Room/components/RoomSeatsModal";
 
 interface TheaterViewModalProps {
   open: boolean;
@@ -27,7 +24,6 @@ const TheaterViewModal: React.FC<TheaterViewModalProps> = ({
 
   const [rooms, setRooms] = useState<Room[]>([]);
   const [loading, setLoading] = useState(false);
-  const [viewingRoom, setViewingRoom] = useState<Room | null>(null);
 
   useEffect(() => {
     setRooms([]);
@@ -76,13 +72,6 @@ const TheaterViewModal: React.FC<TheaterViewModalProps> = ({
       align: "center",
       width: 110,
     },
-    {
-      title: "Ghế",
-      key: "action",
-      align: "center",
-      width: 70,
-      render: (_, r) => <TableActions onView={() => setViewingRoom(r)} />,
-    },
   ];
 
   return (
@@ -116,22 +105,10 @@ const TheaterViewModal: React.FC<TheaterViewModalProps> = ({
           </Form.Item>
         </Form>
 
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            marginBottom: 8,
-          }}
-        >
+        <div style={{ marginBottom: 8 }}>
           <Typography.Text strong>
             Phòng chiếu ({rooms.length})
           </Typography.Text>
-          {theaterId && (
-            <Link to={`/admin/rooms?theaterId=${theaterId}`} onClick={onClose}>
-              Quản lý phòng chiếu
-            </Link>
-          )}
         </div>
 
         <Table
@@ -144,8 +121,6 @@ const TheaterViewModal: React.FC<TheaterViewModalProps> = ({
           locale={{ emptyText: "Rạp chưa có phòng chiếu nào" }}
         />
       </Modal>
-
-      <RoomSeatsModal room={viewingRoom} onClose={() => setViewingRoom(null)} />
     </>
   );
 };

@@ -19,6 +19,7 @@ import type { AgeRating, ShowingMovie } from "@/types/Movie";
 import { bannerService } from "@/services/bannerService";
 import ShowtimeSchedule from "@/components/ShowtimeSchedule";
 import AgeRatingBadge from "@/components/AgeRatingBadge";
+import TrailerModal from "@/components/TrailerModal";
 
 const { Content } = Layout;
 const { Meta } = Card;
@@ -46,17 +47,6 @@ const toHomeMovie = (m: ShowingMovie): HomeMovie => ({
   ageRating: m.ageRating,
   hasShowtimes: m.hasShowtimes,
 });
-
-const getEmbedUrl = (url?: string) => {
-  if (!url) return "";
-  const match = url.match(
-    /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/
-  );
-  if (match && match[2].length === 11) {
-    return `https://www.youtube.com/embed/${match[2]}?autoplay=1`;
-  }
-  return url;
-};
 
 const MovieCard: React.FC<{ movie: HomeMovie; isComingSoon?: boolean }> = ({
   movie,
@@ -154,33 +144,11 @@ const MovieCard: React.FC<{ movie: HomeMovie; isComingSoon?: boolean }> = ({
           </div>
         }
       />
-      <Modal
-        title={null}
+      <TrailerModal
         open={isModalOpen}
-        onCancel={() => setIsModalOpen(false)}
-        footer={null}
-        width={900}
-        centered
-        destroyOnHidden
-        styles={{ body: { padding: 0, backgroundColor: "black" } }}
-      >
-        <div
-          style={{ position: "relative", paddingBottom: "56.25%", height: 0 }}
-        >
-          <iframe
-            title="Movie Trailer"
-            src={getEmbedUrl(movie.trailer)}
-            style={{
-              position: "absolute",
-              inset: 0,
-              width: "100%",
-              height: "100%",
-            }}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      </Modal>
+        trailerUrl={movie.trailer}
+        onClose={() => setIsModalOpen(false)}
+      />
       <Modal
         title={
           <span className="text-xl font-bold uppercase">

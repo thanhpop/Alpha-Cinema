@@ -19,7 +19,7 @@ const AppHeader: React.FC = () => {
 
   const getSelectedKey = () => {
     const path = location.pathname;
-    if (path.startsWith("/news")) return ["news"];
+    if (path.startsWith("/articles")) return ["articles"];
     if (path === "/") return ["home"];
     return [];
   };
@@ -44,8 +44,12 @@ const AppHeader: React.FC = () => {
         <Menu
           mode="horizontal"
           selectedKeys={getSelectedKey()}
-          style={{ background: "transparent", borderBottom: "none" }}
-          className="hidden md:flex min-w-[300px] text-base font-medium"
+          style={{
+            background: "transparent",
+            borderBottom: "none",
+            fontSize: 15,
+          }}
+          className="hidden md:flex min-w-[300px] font-medium"
           items={[
             { key: "home", label: "Trang Chủ", onClick: () => navigate("/") },
             {
@@ -88,7 +92,8 @@ const AppHeader: React.FC = () => {
           <>
             <Button
               type="text"
-              className="font-medium hover:text-blue-600"
+              size="large"
+              className="!text-base font-semibold hover:text-blue-600"
               onClick={() => navigate(`/login`)}
             >
               Đăng Nhập
@@ -96,8 +101,9 @@ const AppHeader: React.FC = () => {
             <Button
               type="primary"
               shape="round"
-              className="bg-blue-600 font-semibold hover:bg-blue-500"
-              onClick={() => navigate(`/login`)}
+              size="large"
+              className="!text-base !px-6 bg-blue-600 font-semibold hover:bg-blue-500"
+              onClick={() => navigate(`/register`)}
             >
               Đăng Ký
             </Button>

@@ -9,19 +9,18 @@ import {
   Typography,
   Spin,
   Empty,
-  Modal,
 } from "antd";
 import {
   PlayCircleOutlined,
   ClockCircleOutlined,
   CalendarOutlined,
   ArrowLeftOutlined,
-  CloseOutlined,
 } from "@ant-design/icons";
 import movieService from "@/services/movieService";
 import type { Movie } from "@/types/Movie";
 import ShowtimeSchedule from "@/components/ShowtimeSchedule";
 import AgeRatingBadge from "@/components/AgeRatingBadge";
+import TrailerModal from "@/components/TrailerModal";
 import { AGE_RATING_INFO } from "@/utils/ageRating";
 
 const { Content } = Layout;
@@ -52,18 +51,6 @@ const MovieDetailPage: React.FC = () => {
 
     fetchData();
   }, [id]);
-
-  const getEmbedUrl = (url: string | undefined) => {
-    if (!url) return "";
-    const regExp =
-      /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = url.match(regExp);
-
-    if (match && match[2].length === 11) {
-      return `https://www.youtube.com/embed/${match[2]}?autoplay=1`;
-    }
-    return url;
-  };
 
   if (loading)
     return (
@@ -152,16 +139,18 @@ const MovieDetailPage: React.FC = () => {
                 {movie.overview}
               </Paragraph>
 
-              <div className="flex flex-wrap gap-4 pt-4">
-                <Button
-                  size="large"
-                  icon={<PlayCircleOutlined />}
-                  onClick={() => setIsModalOpen(true)}
-                  className="h-14 px-8 text-xl font-bold rounded-xl text-gray-700 border-2 border-gray-300 hover:!border-blue-600 hover:!text-blue-600 transition-colors"
-                >
-                  Xem Trailer
-                </Button>
-              </div>
+              {movie.trailer && (
+                <div className="flex flex-wrap gap-4 pt-4">
+                  <Button
+                    size="large"
+                    icon={<PlayCircleOutlined />}
+                    onClick={() => setIsModalOpen(true)}
+                    className="h-14 px-8 text-xl font-bold rounded-xl text-gray-700 border-2 border-gray-300 hover:!border-blue-600 hover:!text-blue-600 transition-colors"
+                  >
+                    Xem Trailer
+                  </Button>
+                </div>
+              )}
             </div>
           </Col>
         </Row>
@@ -178,59 +167,11 @@ const MovieDetailPage: React.FC = () => {
         </div>
       </div>
 
-      <Modal
-        title={null}
+      <TrailerModal
         open={isModalOpen}
-        onCancel={() => setIsModalOpen(false)}
-        footer={null}
-        width={900}
-        centered
-        destroyOnHidden
-        closeIcon={
-          <CloseOutlined
-            style={{
-              color: "white",
-              fontSize: "24px",
-              backgroundColor: "rgba(0,0,0,0.5)",
-              borderRadius: "50%",
-              padding: "8px",
-              width: "40px",
-              height: "40px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          />
-        }
-        styles={{
-          mask: { backgroundColor: "rgba(0, 0, 0, 0.7)" },
-          body: { padding: 0, backgroundColor: "black" },
-        }}
-      >
-        <div
-          style={{
-            position: "relative",
-            paddingBottom: "56.25%",
-            height: 0,
-            overflow: "hidden",
-          }}
-        >
-          <iframe
-            title="Movie Trailer"
-            style={{
-              position: "absolute",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100%",
-            }}
-            src={getEmbedUrl(movie.trailer)}
-            frameBorder="0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-          />
-        </div>
-      </Modal>
+        trailerUrl={movie.trailer}
+        onClose={() => setIsModalOpen(false)}
+      />
     </Content>
   );
 };

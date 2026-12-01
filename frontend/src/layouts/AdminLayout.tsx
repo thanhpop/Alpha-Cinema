@@ -26,7 +26,8 @@ const AdminLayout: React.FC = () => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
-  const { logout } = useAuth();
+  const { user, logout } = useAuth();
+  const displayName = user?.username || "Admin";
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
@@ -134,31 +135,31 @@ const AdminLayout: React.FC = () => {
               },
             }}
           >
-            <span
-              style={{
-                fontSize: 16,
-                fontWeight: "bold",
-                color: "#fff",
-                cursor: "pointer",
-                display: "flex",
-                alignItems: "center",
-                gap: 8,
-              }}
+            <div
+              className={`flex items-center gap-3 cursor-pointer select-none rounded-full py-1 pl-1 pr-4 text-white ring-1 ring-white/25 transition-colors ${
+                userMenuOpen ? "bg-white/25" : "bg-white/10 hover:bg-white/20"
+              }`}
             >
               <Avatar
-                size={32}
+                size={40}
                 icon={<UserOutlined />}
                 style={{ backgroundColor: "#fff", color: "#1677ff" }}
               />
-              Xin chào, Admin
+              <div className="flex flex-col leading-tight">
+                <span className="text-xs text-white/80">Xin chào,</span>
+                <span className="text-[15px] font-semibold max-w-[160px] truncate">
+                  {displayName}
+                </span>
+              </div>
               <DownOutlined
                 style={{
-                  fontSize: 12,
+                  fontSize: 11,
+                  opacity: 0.85,
                   transition: "transform 0.2s",
                   transform: userMenuOpen ? "rotate(180deg)" : "none",
                 }}
               />
-            </span>
+            </div>
           </Dropdown>
         </div>
       </Header>
