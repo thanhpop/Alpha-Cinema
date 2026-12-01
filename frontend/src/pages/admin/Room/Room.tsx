@@ -24,6 +24,7 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 import RoomFormModal, {
   type RoomFormValues,
 } from "@/pages/admin/Room/components/RoomFormModal";
+import RoomSeatsModal from "@/pages/admin/Room/components/RoomSeatsModal";
 
 const { Title } = Typography;
 
@@ -46,6 +47,7 @@ const AdminRoomPage: React.FC = () => {
   const [theaters, setTheaters] = useState<Theater[]>([]);
   const [isFormVisible, setIsFormVisible] = useState(false);
   const [editing, setEditing] = useState<Room | null>(null);
+  const [viewingRoom, setViewingRoom] = useState<Room | null>(null);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm<RoomFormValues>();
 
@@ -167,10 +169,11 @@ const AdminRoomPage: React.FC = () => {
     {
       title: "Hành động",
       key: "action",
-      width: 120,
+      width: 150,
       align: "center",
       render: (_, record) => (
         <TableActions
+          onView={() => setViewingRoom(record)}
           onEdit={() => openEditModal(record)}
           onDelete={() => handleDelete(record)}
           deleteTitle={`Xóa phòng "${record.name}"?`}
@@ -230,6 +233,11 @@ const AdminRoomPage: React.FC = () => {
         theaters={theaters}
         onOk={handleSave}
         onCancel={closeModal}
+      />
+
+      <RoomSeatsModal
+        room={viewingRoom}
+        onClose={() => setViewingRoom(null)}
       />
     </>
   );

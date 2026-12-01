@@ -28,6 +28,7 @@ const AdminLayout: React.FC = () => {
 
   const { logout } = useAuth();
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
@@ -117,6 +118,8 @@ const AdminLayout: React.FC = () => {
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
           <Dropdown
             trigger={["click"]}
+            open={userMenuOpen}
+            onOpenChange={setUserMenuOpen}
             menu={{
               items: [
                 {
@@ -125,7 +128,10 @@ const AdminLayout: React.FC = () => {
                   label: "Đổi mật khẩu",
                 },
               ],
-              onClick: () => setPasswordModalOpen(true),
+              onClick: () => {
+                setUserMenuOpen(false);
+                setPasswordModalOpen(true);
+              },
             }}
           >
             <span
@@ -145,7 +151,13 @@ const AdminLayout: React.FC = () => {
                 style={{ backgroundColor: "#fff", color: "#1677ff" }}
               />
               Xin chào, Admin
-              <DownOutlined style={{ fontSize: 12 }} />
+              <DownOutlined
+                style={{
+                  fontSize: 12,
+                  transition: "transform 0.2s",
+                  transform: userMenuOpen ? "rotate(180deg)" : "none",
+                }}
+              />
             </span>
           </Dropdown>
         </div>
