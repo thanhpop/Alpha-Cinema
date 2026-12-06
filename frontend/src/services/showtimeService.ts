@@ -18,6 +18,8 @@ export interface Showtime {
   showDateIso: string;
   showTime: string;
   showDateTimeText: string;
+  endTime: string;
+  isPast: boolean;
   price: number;
   totalSeats: number;
   availableSeats: number;
@@ -35,6 +37,8 @@ function toShowtime(s: any): Showtime {
     showDateIso: String(s.showDateIso ?? ""),
     showTime: String(s.showTime ?? ""),
     showDateTimeText: String(s.showDateTimeText ?? ""),
+    endTime: String(s.endTime ?? ""),
+    isPast: Boolean(s.isPast),
     price: Number(s.price),
     totalSeats: Number(s.totalSeats),
     availableSeats: Number(s.availableSeats),
@@ -49,6 +53,17 @@ function toShowtime(s: any): Showtime {
   };
 }
 
+export type ShowtimeStatus = "upcoming" | "past";
+
+export interface ShowtimeFilters {
+  search?: string;
+  theaterId?: number;
+  roomId?: number;
+  movieId?: number;
+  date?: string;
+  status?: ShowtimeStatus;
+}
+
 export const showtimeService = {
 
   async getAll(): Promise<Showtime[]> {
@@ -57,9 +72,17 @@ export const showtimeService = {
     return Array.isArray(list) ? list.map(toShowtime) : [];
   },
 
-  async getPaged(query: PagedQuery): Promise<PagedResult<Showtime>> {
+  async getPaged(
+    query: PagedQuery & ShowtimeFilters,
+  ): Promise<PagedResult<Showtime>> {
     const res = await instance.get("/showtimes/paged", { params: toPagedParams(query) });
     return mapPagedResult(res.data.data, toShowtime);
+  },
+
+  // Các suất của một phòng trong một ngày (date: YYYY-MM-DD), dùng để xem trước khi xếp lịch
+  async getRoomDay(roomId: number, date: string): Promise<Showtime[]> {
+    const res = await showtimeService.getPaged({ page: 1, pageSize: 100, roomId, date });
+    return res.items;
   },
 
   async getById(id: number): Promise<Showtime> {

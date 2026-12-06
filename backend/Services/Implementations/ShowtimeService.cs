@@ -37,7 +37,7 @@ namespace backend.Services.Implementations
             return list.Select(s => MapToDto(s));
         }
 
-        public async Task<PagedResult<ShowtimeDto>> GetPagedAsync(PagedQuery query)
+        public async Task<PagedResult<ShowtimeDto>> GetPagedAsync(ShowtimePagedQuery query)
         {
             var q = _db.Showtimes.AsNoTracking();
 
@@ -48,10 +48,39 @@ namespace backend.Services.Implementations
                                  s.Room.Name.Contains(kw));
             }
 
-            var paged = await q
+            if (query.TheaterId is { } theaterId)
+                q = q.Where(s => s.Room.TheaterId == theaterId);
+
+            if (query.RoomId is { } roomId)
+                q = q.Where(s => s.RoomId == roomId);
+
+            if (query.MovieId is { } movieId)
+                q = q.Where(s => s.MovieId == movieId);
+
+            if (query.Date is { } date)
+            {
+                var day = date.Date;
+                q = q.Where(s => s.ShowDate == day);
+            }
+
+            var today = DateTimeHelper.Today;
+            var nowTime = DateTimeHelper.Now.TimeOfDay;
+            var status = query.Status?.Trim().ToLowerInvariant();
+
+            if (status == "upcoming")
+                q = q.Where(s => s.ShowDate > today || (s.ShowDate == today && s.ShowTime >= nowTime));
+            else if (status == "past")
+                q = q.Where(s => s.ShowDate < today || (s.ShowDate == today && s.ShowTime < nowTime));
+
+            // Xem theo ngày hoặc suất sắp chiếu thì suất gần nhất lên đầu; còn lại suất mới nhất lên đầu
+            var ascending = query.Date.HasValue || status == "upcoming";
+            var ordered = ascending
+                ? q.OrderBy(s => s.ShowDate).ThenBy(s => s.ShowTime)
+                : q.OrderByDescending(s => s.ShowDate).ThenByDescending(s => s.ShowTime);
+
+            var paged = await ordered
                 .Include(s => s.Room)
-                .OrderByDescending(s => s.ShowDate)
-                .ThenByDescending(s => s.ShowTime)
+                .Include(s => s.Movie)
                 .ToPagedResultAsync(query);
 
             return paged.Map(s => MapToDto(s, includeSeats: false));
@@ -161,6 +190,9 @@ namespace backend.Services.Implementations
         {
             var entity = await _db.Showtimes.FindAsync(id) ?? throw ShowtimeNotFound();
 
+            if (await _db.Seats.AnyAsync(se => se.ShowtimeId == id && (se.IsReserved || se.ReservationId != null)))
+                throw new ConflictException("Suất chiếu đã có vé đặt, không thể xóa.");
+
             await _seatService.DeleteByShowtimeAsync(id);
             _db.Showtimes.Remove(entity);
             await _db.SaveChangesAsync();
@@ -236,6 +268,10 @@ namespace backend.Services.Implementations
             TheaterId = s.Room.TheaterId,
             ShowDate = s.ShowDate,
             ShowTimeValue = s.ShowTime,
+            EndTime = s.Movie is { } movie
+                ? DateTimeHelper.FormatTime(TimeSpan.FromMinutes((s.ShowTime.TotalMinutes + movie.duration) % (24 * 60)))
+                : null,
+            IsPast = s.ShowDate.Date + s.ShowTime < DateTimeHelper.Now,
             Price = s.Price,
             TotalSeats = s.TotalSeats,
             AvailableSeats = s.AvailableSeats,

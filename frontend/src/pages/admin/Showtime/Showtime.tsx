@@ -4,45 +4,67 @@ import {
   Input,
   Space,
   Form,
-  Row,
-  Col,
   Typography,
   message,
-  Spin,
+  Select,
+  DatePicker,
+  Button,
+  Segmented,
+  Progress,
+  Tag,
+  Tooltip,
 } from "antd";
+import { LeftOutlined, RightOutlined } from "@ant-design/icons";
 import AddButton from "@/components/AddButton";
 import TableActions from "@/components/TableActions";
+import AgeRatingBadge from "@/components/AgeRatingBadge";
 import type { ColumnsType } from "antd/es/table";
-import dayjs from "dayjs";
+import dayjs, { type Dayjs } from "dayjs";
 import { movieService } from "@/services/movieService";
 import { theaterService } from "@/services/theaterService";
 import { roomService } from "@/services/roomService";
 import type { Room } from "@/types/Room";
+import type { Movie } from "@/types/Movie";
+import type { Theater } from "@/types/Theater";
 
-import { showtimeService, type Showtime } from "@/services/showtimeService";
+import {
+  showtimeService,
+  type Showtime,
+  type ShowtimeFilters,
+  type ShowtimeStatus,
+} from "@/services/showtimeService";
 import { usePagedList } from "@/hooks/usePagedList";
 import ShowtimeFormModal from "@/pages/admin/Showtime/components/ShowtimeFormModal";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 
-const { Title } = Typography;
+const { Title, Text } = Typography;
+
+const ISO_DATE = "YYYY-MM-DD";
+
+const POSTER_FALLBACK =
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='60'><rect width='100%' height='100%' fill='%23e6e6e6'/></svg>";
+
+const STATUS_OPTIONS: { label: string; value: ShowtimeStatus | "all" }[] = [
+  { label: "Tất cả", value: "all" },
+  { label: "Sắp chiếu", value: "upcoming" },
+  { label: "Đã chiếu", value: "past" },
+];
 
 const AdminShowtimeHookPage: React.FC = () => {
-  const { items, loading, setFilters, reload, pagination } = usePagedList(
-    showtimeService.getPaged,
-    {
-      initialFilters: { search: "" },
+  const { items, loading, filters, setFilters, reload, pagination } =
+    usePagedList<Showtime, ShowtimeFilters>(showtimeService.getPaged, {
+      initialFilters: { search: "", date: dayjs().format(ISO_DATE) },
       onError: (err) => {
         console.error(err);
         message.error("Lỗi tải dữ liệu");
       },
-    },
-  );
+    });
   const [saving, setSaving] = useState(false);
 
   const [isEditModalVisible, setIsEditModalVisible] = useState(false);
   const [editing, setEditing] = useState<Showtime | null>(null);
-  const [movies, setMovies] = useState<any[]>([]);
-  const [theaters, setTheaters] = useState<any[]>([]);
+  const [movies, setMovies] = useState<Movie[]>([]);
+  const [theaters, setTheaters] = useState<Theater[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [form] = Form.useForm();
 
@@ -71,10 +93,20 @@ const AdminShowtimeHookPage: React.FC = () => {
     };
   }, []);
 
+  const selectedDate = filters.date ? dayjs(filters.date, ISO_DATE) : null;
+
+  const changeDate = (d: Dayjs | null) =>
+    setFilters({ date: d ? d.format(ISO_DATE) : undefined });
+
   const openAddModal = () => {
     form.resetFields();
     setEditing(null);
-    form.setFieldsValue({ price: 0 });
+    form.setFieldsValue({
+      price: 0,
+      theaterId: filters.theaterId,
+      movieId: filters.movieId,
+      showDate: selectedDate,
+    });
     setIsEditModalVisible(true);
   };
 
@@ -84,7 +116,7 @@ const AdminShowtimeHookPage: React.FC = () => {
       movieId: record.movieId,
       theaterId: record.theaterId,
       roomId: record.roomId,
-      showDate: dayjs(record.showDateIso, "YYYY-MM-DD"),
+      showDate: dayjs(record.showDateIso, ISO_DATE),
       showTime: dayjs(record.showTime, "HH:mm"),
       price: record.price,
     });
@@ -104,7 +136,7 @@ const AdminShowtimeHookPage: React.FC = () => {
       const payload = {
         movieId: Number(values.movieId),
         roomId: Number(values.roomId),
-        showDate: dayjs(values.showDate).format("YYYY-MM-DD"),
+        showDate: dayjs(values.showDate).format(ISO_DATE),
         showTime: dayjs(values.showTime).format("HH:mm"),
         price: Number(values.price),
       };
@@ -136,119 +168,226 @@ const AdminShowtimeHookPage: React.FC = () => {
       message.success("Xóa thành công");
       reload();
     } catch (err) {
-      message.error("Lỗi xóa lịch chiếu");
+      message.error(getErrorMessage(err, "Lỗi xóa lịch chiếu"));
     }
   };
 
   const columns: ColumnsType<Showtime> = [
     {
-      title: "Poster",
-      key: "poster",
-      dataIndex: "movieId",
-      width: 120,
-      align: "center",
-      render: (movieId: number) => {
-        const movie = movies.find((x) => x.id === movieId);
-        const src = movie?.poster || "";
+      title: "Phim",
+      key: "movie",
+      render: (_, r) => {
+        const movie = movies.find((m) => m.id === r.movieId);
         return (
-          <img
-            src={src}
-            alt={movie?.title ?? "poster"}
-            style={{
-              width: 96,
-              height: 144,
-              objectFit: "cover",
-              borderRadius: 4,
-            }}
-            onError={(e) => {
-              (e.target as HTMLImageElement).src =
-                "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='84'><rect width='100%' height='100%' fill='%23e6e6e6'/></svg>";
-            }}
-          />
+          <Space size={12}>
+            <img
+              src={movie?.poster || POSTER_FALLBACK}
+              alt={movie?.title ?? "poster"}
+              style={{
+                width: 40,
+                height: 60,
+                objectFit: "cover",
+                borderRadius: 4,
+              }}
+              onError={(e) => {
+                (e.target as HTMLImageElement).src = POSTER_FALLBACK;
+              }}
+            />
+            <Space direction="vertical" size={4}>
+              <Text strong>{movie?.title ?? `#${r.movieId}`}</Text>
+              <Space size={6}>
+                <AgeRatingBadge rating={movie?.ageRating} />
+                {movie?.duration ? (
+                  <Text type="secondary" style={{ fontSize: 12 }}>
+                    {movie.duration} phút
+                  </Text>
+                ) : null}
+              </Space>
+            </Space>
+          </Space>
         );
       },
     },
     {
-      title: "Phim",
-      dataIndex: "movieId",
-      render: (id) => movies.find((m) => m.id === id)?.title || id,
+      title: "Rạp · Phòng",
+      key: "place",
+      render: (_, r) => (
+        <Space direction="vertical" size={0}>
+          <Text>{theaters.find((t) => t.id === r.theaterId)?.name ?? "—"}</Text>
+          <Text type="secondary" style={{ fontSize: 12 }}>
+            {r.roomName}
+          </Text>
+        </Space>
+      ),
     },
     {
-      title: "Rạp",
-      dataIndex: "theaterId",
-      render: (id) => theaters.find((t) => t.id === id)?.name || id,
+      title: "Thời gian",
+      key: "time",
+      width: 170,
+      render: (_, r) => (
+        <Space direction="vertical" size={0}>
+          <Text strong>
+            {r.showTime}
+            {r.endTime ? ` – ${r.endTime}` : ""}
+          </Text>
+          <Space size={6}>
+            <Text type="secondary" style={{ fontSize: 12 }}>
+              {r.showDate}
+            </Text>
+            {r.isPast && (
+              <Tag style={{ marginInlineEnd: 0, fontSize: 11 }}>Đã chiếu</Tag>
+            )}
+          </Space>
+        </Space>
+      ),
     },
-    { title: "Phòng", dataIndex: "roomName" },
-    {
-      // Backend đã trả về dd/MM/yyyy, chỉ hiển thị.
-      title: "Ngày chiếu",
-      dataIndex: "showDate",
-    },
-    { title: "Giờ chiếu", dataIndex: "showTime" },
     {
       title: "Giá",
       dataIndex: "price",
-      render: (v) => `${v.toLocaleString("vi-VN")} ₫`,
+      align: "right",
+      width: 110,
+      render: (v: number) => `${v.toLocaleString("vi-VN")} ₫`,
     },
     {
-      title: "Ghế",
-      key: "seats",
-      render: (_: any, record: Showtime) => {
-        const total = Number(record.totalSeats ?? 0);
-        const avail = Number(record.availableSeats ?? 0);
-        return `${avail} / ${total}`;
+      title: "Đã bán",
+      key: "sold",
+      width: 160,
+      render: (_, r) => {
+        const total = r.totalSeats || 0;
+        const sold = Math.max(0, total - (r.availableSeats || 0));
+        const percent = total ? Math.round((sold / total) * 100) : 0;
+        return (
+          <Tooltip title={`${sold} / ${total} ghế · ${percent}%`}>
+            <div>
+              <Text style={{ fontSize: 12 }}>
+                {sold} / {total}
+              </Text>
+              <Progress
+                percent={percent}
+                size="small"
+                showInfo={false}
+                style={{ margin: 0 }}
+              />
+            </div>
+          </Tooltip>
+        );
       },
-      align: "center",
-      width: 140,
     },
     {
       title: "Hành động",
-      width: 120,
+      width: 110,
       align: "center",
-      render: (_, r) => (
-        <TableActions
-          onEdit={() => openEditModal(r)}
-          onDelete={() => handleDelete(r.id)}
-          deleteTitle="Xóa lịch chiếu?"
-        />
-      ),
+      render: (_, r) => {
+        const hasTickets = r.availableSeats < r.totalSeats;
+        return (
+          <TableActions
+            onEdit={() => openEditModal(r)}
+            editDisabled={r.isPast}
+            onDelete={() => handleDelete(r.id)}
+            deleteDisabled={hasTickets}
+            deleteTitle="Xóa lịch chiếu?"
+          />
+        );
+      },
     },
   ];
 
   return (
     <>
       <Space direction="vertical" style={{ width: "100%" }} size="middle">
-        <Title level={3}>Quản lý lịch chiếu</Title>
+        <Title level={3} style={{ margin: 0 }}>
+          Quản lý lịch chiếu
+        </Title>
 
-        <Row style={{ width: "100%" }} align="middle" gutter={12}>
-          <Col>
-            <Input.Search
-              placeholder="Tên phim, rạp hoặc phòng"
-              allowClear
-              onSearch={(v) => setFilters({ search: v })}
-              enterButton
-              style={{ width: 360, fontSize: 16 }}
+        <div className="flex flex-wrap items-center gap-3">
+          <Space.Compact>
+            <Button
+              icon={<LeftOutlined />}
+              disabled={!selectedDate}
+              onClick={() => changeDate(selectedDate!.subtract(1, "day"))}
             />
-          </Col>
-          <Col flex="auto" />
-          <Col>
-            <AddButton onClick={openAddModal}>Tạo lịch chiếu</AddButton>
-          </Col>
-        </Row>
+            <DatePicker
+              value={selectedDate}
+              onChange={changeDate}
+              format="DD/MM/YYYY"
+              placeholder="Tất cả các ngày"
+              style={{ width: 170 }}
+            />
+            <Button
+              icon={<RightOutlined />}
+              disabled={!selectedDate}
+              onClick={() => changeDate(selectedDate!.add(1, "day"))}
+            />
+          </Space.Compact>
+          <Button
+            onClick={() => changeDate(dayjs())}
+            disabled={selectedDate?.isSame(dayjs(), "day")}
+          >
+            Hôm nay
+          </Button>
 
-        <Spin spinning={loading}>
-          <Table
-            columns={columns}
-            dataSource={items}
-            rowKey="id"
-            pagination={pagination}
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            placeholder="Tất cả rạp"
+            style={{ width: 200 }}
+            value={filters.theaterId}
+            onChange={(v) => setFilters({ theaterId: v })}
+            options={theaters.map((t) => ({ value: t.id, label: t.name }))}
           />
-        </Spin>
+
+          <Select
+            allowClear
+            showSearch
+            optionFilterProp="label"
+            placeholder="Tất cả phim"
+            style={{ width: 220 }}
+            value={filters.movieId}
+            onChange={(v) => setFilters({ movieId: v })}
+            options={movies.map((m) => ({ value: m.id, label: m.title }))}
+          />
+
+          <Segmented
+            options={STATUS_OPTIONS}
+            value={filters.status ?? "all"}
+            onChange={(v) =>
+              setFilters({
+                status: v === "all" ? undefined : (v as ShowtimeStatus),
+              })
+            }
+          />
+
+          <Input.Search
+            placeholder="Tìm phim, rạp, phòng"
+            allowClear
+            onSearch={(v) => setFilters({ search: v })}
+            style={{ width: 240 }}
+          />
+
+          <div className="ml-auto">
+            <AddButton onClick={openAddModal}>Tạo lịch chiếu</AddButton>
+          </div>
+        </div>
+
+        <Table
+          columns={columns}
+          dataSource={items}
+          rowKey="id"
+          loading={loading}
+          pagination={pagination}
+          rowClassName={(r) => (r.isPast ? "opacity-60" : "")}
+          locale={{
+            emptyText: selectedDate
+              ? `Không có suất chiếu nào ngày ${selectedDate.format("DD/MM/YYYY")}`
+              : "Không có suất chiếu nào",
+          }}
+        />
       </Space>
 
       <ShowtimeFormModal
         open={isEditModalVisible}
-        isEditing={!!editing}
+        editingId={editing?.id}
         saving={saving}
         form={form}
         movies={movies}

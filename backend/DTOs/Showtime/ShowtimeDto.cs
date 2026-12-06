@@ -40,6 +40,11 @@ namespace backend.DTO.Showtime
 
         public string ShowDateTimeText => $"{DateTimeHelper.FormatDate(ShowDate)} {ShowTime}".TrimEnd();
 
+        // Giờ hết phim (chưa tính thời gian dọn phòng)
+        public string? EndTime { get; set; }
+
+        public bool IsPast { get; set; }
+
         public decimal Price { get; set; }
 
         public int TotalSeats { get; set; }

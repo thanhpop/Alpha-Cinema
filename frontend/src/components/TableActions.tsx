@@ -7,6 +7,7 @@ interface TableActionsProps {
   onDelete?: () => void | Promise<void>;
   deleteTitle?: string;
   deleteDisabled?: boolean;
+  editDisabled?: boolean;
 }
 
 const iconStyle = { fontSize: 18 };
@@ -17,6 +18,7 @@ const TableActions: React.FC<TableActionsProps> = ({
   onDelete,
   deleteTitle = "Xác nhận xóa?",
   deleteDisabled,
+  editDisabled,
 }) => (
   <Space size="small">
     {onView && (
@@ -31,7 +33,8 @@ const TableActions: React.FC<TableActionsProps> = ({
       <Button
         type="text"
         icon={<EditOutlined style={iconStyle} />}
-        style={{ color: "#52c41a" }}
+        style={editDisabled ? undefined : { color: "#52c41a" }}
+        disabled={editDisabled}
         onClick={onEdit}
       />
     )}

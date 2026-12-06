@@ -6,7 +6,7 @@ namespace backend.Service.Interfaces
     public interface IShowtimeService
     {
         Task<IEnumerable<ShowtimeDto>> GetAllAsync();
-        Task<PagedResult<ShowtimeDto>> GetPagedAsync(PagedQuery query);
+        Task<PagedResult<ShowtimeDto>> GetPagedAsync(ShowtimePagedQuery query);
         Task<IEnumerable<ShowtimeDto>> GetByMovieAsync(long movieId);
         Task<IEnumerable<ShowtimeDto>> GetByTheaterAsync(long theaterId);
         Task<ShowtimeDto> GetByIdAsync(long id);

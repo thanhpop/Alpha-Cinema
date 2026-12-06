@@ -32,7 +32,7 @@ namespace backend.Controllers
 
         [HttpGet("paged")]
         [Authorize(Roles = "ADMIN")]
-        public async Task<IActionResult> GetPaged([FromQuery] PagedQuery query)
+        public async Task<IActionResult> GetPaged([FromQuery] ShowtimePagedQuery query)
         {
             var data = await _service.GetPagedAsync(query);
             return Ok(ApiResponse<PagedResult<ShowtimeDto>>.Success(data));
