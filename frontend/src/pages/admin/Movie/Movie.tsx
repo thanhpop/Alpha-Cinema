@@ -59,7 +59,6 @@ const MoviePage: React.FC = () => {
     setFilters,
     reload,
     pagination,
-    rowNumber,
   } = usePagedList(movieService.getPaged, {
     initialFilters: { search: "" },
     onError: (err: any) => {
