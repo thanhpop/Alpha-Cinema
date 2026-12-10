@@ -23,7 +23,7 @@ const TableActions: React.FC<TableActionsProps> = ({
       <Button
         type="text"
         icon={<EyeOutlined className="!text-[18px]" />}
-        className="!text-[#1677ff]"
+        className="!text-[#03599d]"
         onClick={onView}
       />
     )}

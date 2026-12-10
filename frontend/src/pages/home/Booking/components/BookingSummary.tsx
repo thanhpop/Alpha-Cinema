@@ -91,7 +91,7 @@ const BookingSummary: React.FC<Props> = ({
               selectedSeats.map((s) => (
                 <span
                   key={s.id}
-                  className="font-bold text-blue-600 bg-blue-50 px-2 py-1 rounded text-xs border border-blue-100"
+                  className="font-bold text-brand bg-blue-50 px-2 py-1 rounded text-xs border border-blue-100"
                 >
                   {s.seatNumber}
                 </span>
@@ -106,7 +106,7 @@ const BookingSummary: React.FC<Props> = ({
       <div className="p-6 border-t border-gray-100">
         <div className="flex justify-between items-center mb-6">
           <span className="text-gray-600 font-medium">Tổng cộng</span>
-          <span className="text-2xl font-black text-blue-500 tracking-tight">
+          <span className="text-2xl font-black text-brand tracking-tight">
             {totalPrice.toLocaleString("vi-VN")} vnđ
           </span>
         </div>
@@ -117,7 +117,7 @@ const BookingSummary: React.FC<Props> = ({
           className={`h-14 text-lg font-bold rounded-xl shadow-lg transition-all duration-300 ${
             isPaymentStep
               ? "bg-red-600 hover:bg-red-500 shadow-red-200"
-              : "bg-blue-600 hover:bg-blue-500 shadow-blue-200"
+              : "bg-brand hover:bg-brand-hover shadow-blue-200"
           }`}
           disabled={selectedSeats.length === 0}
           onClick={onAction}

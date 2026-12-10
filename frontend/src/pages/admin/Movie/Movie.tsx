@@ -105,6 +105,7 @@ const MoviePage: React.FC = () => {
   const [isApiModalVisible, setIsApiModalVisible] = useState<boolean>(false);
   const [apiResults, setApiResults] = useState<ApiMovie[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const [form] = Form.useForm<MovieFormValues>();
   const [viewForm] = Form.useForm<Partial<Movie>>();
@@ -182,8 +183,11 @@ const MoviePage: React.FC = () => {
   const closeApiModal = () => setIsApiModalVisible(false);
 
   const handleSave = async () => {
+    const values = await form.validateFields().catch(() => null);
+    if (!values || saving) return;
+
+    setSaving(true);
     try {
-      const values = await form.validateFields();
       // Gửi lên yyyy-MM-dd, backend tự chuẩn hoá và trả về dd/MM/yyyy.
       const releaseIso = values.releaseDate.format("YYYY-MM-DD");
 
@@ -228,6 +232,8 @@ const MoviePage: React.FC = () => {
       reload();
     } catch (err) {
       message.error(getErrorMessage(err, "Lỗi khi lưu phim"));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -449,6 +455,7 @@ const MoviePage: React.FC = () => {
         open={isEditModalVisible}
         isEditing={!!editingId}
         form={form}
+        saving={saving}
         onOk={handleSave}
         onCancel={closeEditModal}
         onOpenApiSearch={openApiModal}

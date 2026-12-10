@@ -42,7 +42,7 @@ const ArticleCard: React.FC<{ item: Article }> = ({ item }) => {
           {item.summary}
         </Paragraph>
 
-        <div className="text-blue-600 font-semibold text-sm flex items-center mt-3">
+        <div className="text-brand font-semibold text-sm flex items-center mt-3">
           Xem chi tiết <ArrowRightOutlined className="ml-1" />
         </div>
       </div>

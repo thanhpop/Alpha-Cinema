@@ -20,6 +20,7 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
   const [submitting, setSubmitting] = useState(false);
 
   const handleFinish = async (values: ChangePasswordPayload) => {
+    if (submitting) return;
     setSubmitting(true);
     try {
       const msg = await authService.changePassword(values);
@@ -105,7 +106,7 @@ const ChangePasswordForm: React.FC<ChangePasswordFormProps> = ({
         htmlType="submit"
         icon={<SaveOutlined />}
         loading={submitting}
-        className="bg-blue-600"
+        className="bg-brand"
       >
         Đổi mật khẩu
       </Button>

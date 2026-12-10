@@ -95,7 +95,7 @@ const MovieCard: React.FC<{ movie: HomeMovie; isComingSoon?: boolean }> = ({
                 shape="round"
                 icon={<PlayCircleOutlined />}
                 onClick={primaryAction.onClick}
-                className="opacity-0 group-hover:opacity-100 bg-blue-600 border-blue-600 hover:!bg-blue-500 hover:!border-blue-500 font-bold shadow-lg min-w-[140px] transform translate-y-4 group-hover:translate-y-0 transition-all duration-300"
+                className="opacity-0 group-hover:opacity-100 bg-brand border-brand hover:!bg-brand-hover hover:!border-brand-hover font-bold shadow-lg min-w-[140px] transform translate-y-4 group-hover:translate-y-0 transition-all duration-300"
               >
                 {primaryAction.label}
               </Button>
@@ -113,7 +113,7 @@ const MovieCard: React.FC<{ movie: HomeMovie; isComingSoon?: boolean }> = ({
 
           <AgeRatingBadge
             rating={movie.ageRating}
-            className="absolute top-3 right-3 shadow"
+            className="absolute top-3 right-3 shadow !text-sm !px-2 !py-1.5"
           />
         </div>
       }
@@ -129,7 +129,7 @@ const MovieCard: React.FC<{ movie: HomeMovie; isComingSoon?: boolean }> = ({
             <div className="flex justify-between items-center text-xs text-gray-500 gap-2">
               <span className="truncate flex-1">{movie.genre}</span>
 
-              <span className="bg-blue-50 text-blue-800 px-2 py-0.5 rounded font-medium whitespace-nowrap">
+              <span className="bg-blue-50 text-brand px-2 py-0.5 rounded font-medium whitespace-nowrap">
                 {movie.duration}
               </span>
             </div>
@@ -206,6 +206,8 @@ const HomePage: React.FC = () => {
   const [moviesLoading, setMoviesLoading] = useState(true);
   const [moviesError, setMoviesError] = useState(false);
   const [banners, setBanners] = useState<Banner[]>([]);
+  const [failedBannerIds, setFailedBannerIds] = useState<Set<number>>(new Set());
+  const visibleBanners = banners.filter((b) => !failedBannerIds.has(b.id));
 
   useEffect(() => {
     const loadMovies = async () => {
@@ -277,10 +279,10 @@ const HomePage: React.FC = () => {
 
   return (
     <Content>
-      {banners.length > 0 && (
+      {visibleBanners.length > 0 && (
         <div className="relative">
           <Carousel autoplay effect="fade" autoplaySpeed={5000}>
-            {banners.map((banner) => (
+            {visibleBanners.map((banner) => (
               <div
                 key={banner.id}
                 className="h-[400px] md:h-[550px] w-full relative"
@@ -288,6 +290,10 @@ const HomePage: React.FC = () => {
                 <img
                   src={banner.imageUrl}
                   alt={banner.title}
+                  referrerPolicy="no-referrer"
+                  onError={() =>
+                    setFailedBannerIds((prev) => new Set(prev).add(banner.id))
+                  }
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -306,7 +312,7 @@ const HomePage: React.FC = () => {
             tabBarStyle={{
               marginBottom: 32,
               fontWeight: "bold",
-              color: "#1677ff",
+              color: "#03599d",
             }}
             className="custom-tabs"
           />

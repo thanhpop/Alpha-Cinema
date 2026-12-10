@@ -79,7 +79,7 @@ const MovieDetailPage: React.FC = () => {
         <Button
           type="text"
           icon={<ArrowLeftOutlined />}
-          className="text-gray-500 mb-8 hover:text-blue-600 font-bold text-lg pl-0"
+          className="text-gray-500 mb-8 hover:text-brand font-bold text-lg pl-0"
           onClick={() => navigate(-1)}
         >
           Quay lại
@@ -124,8 +124,8 @@ const MovieDetailPage: React.FC = () => {
                     {movie.genres?.map((genre) => (
                       <Tag
                         key={genre}
-                        color="blue"
-                        className="text-base px-3 py-1 font-medium m-0 border-none bg-blue-50 text-blue-700"
+                        color="#03599d"
+                        className="!text-base !px-3 !py-1 !font-medium !m-0 !border-none"
                       >
                         {genre}
                       </Tag>
@@ -153,7 +153,7 @@ const MovieDetailPage: React.FC = () => {
                     size="large"
                     icon={<PlayCircleOutlined />}
                     onClick={() => setIsModalOpen(true)}
-                    className="h-14 px-8 text-xl font-bold rounded-xl text-gray-700 border-2 border-gray-300 hover:!border-blue-600 hover:!text-blue-600 transition-colors"
+                    className="h-14 px-8 text-xl font-bold rounded-xl text-gray-700 border-2 border-gray-300 hover:!border-brand hover:!text-brand transition-colors"
                   >
                     Xem Trailer
                   </Button>
@@ -166,7 +166,7 @@ const MovieDetailPage: React.FC = () => {
         <div id="showtimes" className="mt-20">
           <Title
             level={3}
-            className="!text-gray-900 border-l-4 border-blue-600 pl-4 uppercase !mb-8"
+            className="!text-gray-900 border-l-4 border-brand pl-4 uppercase !mb-8"
           >
             Lịch Chiếu
           </Title>

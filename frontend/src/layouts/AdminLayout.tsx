@@ -97,7 +97,7 @@ const AdminLayout: React.FC = () => {
   return (
     <Layout className="!min-h-screen">
       <Header
-        className="!fixed !top-0 !left-0 !right-0 !z-[1000] !bg-[#1677ff] !px-5 !py-0 !flex !justify-between !items-center !shadow-[0_2px_4px_rgba(0,0,0,0.15)]"
+        className="!fixed !top-0 !left-0 !right-0 !z-[1000] !bg-[#03599d] !px-5 !py-0 !flex !justify-between !items-center !shadow-[0_2px_4px_rgba(0,0,0,0.15)]"
         style={{ height: headerHeight }}
       >
         <div className="flex items-center gap-3">
@@ -131,7 +131,7 @@ const AdminLayout: React.FC = () => {
               <Avatar
                 size={40}
                 icon={<UserOutlined />}
-                className="!bg-white !text-[#1677ff]"
+                className="!bg-white !text-[#03599d]"
               />
               <div className="flex flex-col leading-tight">
                 <span className="text-xs text-white/80">Xin chào,</span>

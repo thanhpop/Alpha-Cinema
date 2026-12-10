@@ -6,6 +6,7 @@ interface TheaterFormModalProps {
   open: boolean;
   isEditing: boolean;
   form: FormInstance<Theater>;
+  saving: boolean;
   onOk: () => void;
   onCancel: () => void;
 }
@@ -14,6 +15,7 @@ const TheaterFormModal: React.FC<TheaterFormModalProps> = ({
   open,
   isEditing,
   form,
+  saving,
   onOk,
   onCancel,
 }) => (
@@ -24,6 +26,7 @@ const TheaterFormModal: React.FC<TheaterFormModalProps> = ({
     width={700}
     okText={isEditing ? "Lưu" : "Tạo"}
     onOk={onOk}
+    confirmLoading={saving}
     destroyOnHidden
   >
     <Form form={form} layout="vertical">

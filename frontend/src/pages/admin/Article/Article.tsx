@@ -6,6 +6,7 @@ import {
   Typography,
   Image,
   Form,
+  Input,
 } from "antd";
 import AddButton from "@/components/AddButton";
 import TableActions from "@/components/TableActions";
@@ -24,14 +25,17 @@ export default function ArticleManagementPage() {
     loading,
     reload: fetchArticles,
     pagination,
+    setFilters,
   } = usePagedList(articleService.getPaged, {
-    initialFilters: {},
-    onError: () => message.error("Không tải được danh sách bài viết"),
+    initialFilters: { search: "" },
+    onError: (err) =>
+      message.error(getErrorMessage(err, "Không tải được danh sách bài viết")),
   });
 
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Article | null>(null);
   const [content, setContent] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const [form] = Form.useForm();
 
@@ -51,13 +55,15 @@ export default function ArticleManagementPage() {
   };
 
   const handleSubmit = async () => {
-    const values = await form.validateFields();
+    const values = await form.validateFields().catch(() => null);
+    if (!values || saving) return;
 
     const payload = {
       ...values,
       content,
     };
 
+    setSaving(true);
     try {
       if (editing) {
         await articleService.update(editing.id, payload);
@@ -71,6 +77,8 @@ export default function ArticleManagementPage() {
       fetchArticles();
     } catch (err) {
       message.error(getErrorMessage(err, "Lưu bài viết thất bại"));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -145,8 +153,16 @@ export default function ArticleManagementPage() {
 
   return (
     <>
-      <div className="flex justify-between items-center mb-4">
-        <Title level={3}>Quản lý bài viết</Title>
+      <Title level={3}>Quản lý bài viết</Title>
+
+      <div className="flex justify-between items-center gap-3 mb-4">
+        <Input.Search
+          placeholder="Tìm theo tiêu đề, tóm tắt"
+          allowClear
+          enterButton
+          onSearch={(v) => setFilters({ search: v })}
+          className="!w-[360px] !text-[16px]"
+        />
         <AddButton onClick={openCreate}>Thêm bài viết</AddButton>
       </div>
 
@@ -164,6 +180,7 @@ export default function ArticleManagementPage() {
         form={form}
         content={content}
         onContentChange={setContent}
+        saving={saving}
         onOk={handleSubmit}
         onCancel={() => setOpen(false)}
       />

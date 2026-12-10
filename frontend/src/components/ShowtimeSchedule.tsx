@@ -178,8 +178,8 @@ const ShowtimeSchedule: React.FC<{ movieId: number }> = ({ movieId }) => {
                             cursor-pointer min-w-[110px] px-4 py-4 rounded-xl border-2 text-center transition-all duration-200 select-none flex flex-col justify-center items-center
                             ${
                               selectedDate === schedule.dateKey
-                                ? "border-blue-600 bg-blue-50 text-blue-700 shadow-md transform -translate-y-1"
-                                : "border-gray-200 text-gray-500 hover:border-blue-300 hover:text-blue-500 hover:-translate-y-1 bg-white"
+                                ? "border-brand bg-blue-50 text-brand shadow-md transform -translate-y-1"
+                                : "border-gray-200 text-gray-500 hover:border-blue-300 hover:text-brand hover:-translate-y-1 bg-white"
                             }
                         `}
           >
@@ -197,7 +197,7 @@ const ShowtimeSchedule: React.FC<{ movieId: number }> = ({ movieId }) => {
               <div className="p-6 md:p-8 flex flex-col md:flex-row gap-6 md:gap-12 animate-fade-in">
                 <div className="md:w-1/4 flex flex-col gap-2">
                   <div className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                    <EnvironmentOutlined className="text-blue-600" />{" "}
+                    <EnvironmentOutlined className="text-brand" />{" "}
                     {theater.name}
                   </div>
                   <Text className="text-gray-400 text-sm pl-6">
@@ -211,7 +211,7 @@ const ShowtimeSchedule: React.FC<{ movieId: number }> = ({ movieId }) => {
                       <Button
                         key={st.id}
                         size="large"
-                        className="h-12 w-28 border-gray-300 font-bold text-gray-700 text-base hover:!border-blue-600 hover:!text-blue-600 hover:!bg-blue-50 rounded-lg shadow-sm transition-all"
+                        className="h-12 w-28 border-gray-300 font-bold text-gray-700 text-base hover:!border-brand hover:!text-brand hover:!bg-blue-50 rounded-lg shadow-sm transition-all"
                         onClick={() => handleShowtimeClick(st.id)}
                       >
                         {st.time}

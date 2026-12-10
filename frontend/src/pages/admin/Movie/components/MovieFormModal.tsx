@@ -18,6 +18,7 @@ interface MovieFormModalProps {
   open: boolean;
   isEditing: boolean;
   form: FormInstance;
+  saving: boolean;
   onOk: () => void;
   onCancel: () => void;
   onOpenApiSearch: () => void;
@@ -27,6 +28,7 @@ const MovieFormModal: React.FC<MovieFormModalProps> = ({
   open,
   isEditing,
   form,
+  saving,
   onOk,
   onCancel,
   onOpenApiSearch,
@@ -38,6 +40,7 @@ const MovieFormModal: React.FC<MovieFormModalProps> = ({
     width={900}
     okText={isEditing ? "Lưu" : "Thêm"}
     onOk={onOk}
+    confirmLoading={saving}
   >
     <Form form={form} layout="vertical">
       <Row gutter={16}>

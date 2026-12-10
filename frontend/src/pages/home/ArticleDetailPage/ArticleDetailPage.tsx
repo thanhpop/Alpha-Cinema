@@ -110,7 +110,7 @@ export default function ArticleDetailPage() {
 
         {otherArticles.length > 0 && (
           <div className="mt-16">
-            <Title level={3} className="border-l-4 border-blue-600 pl-4 mb-6">
+            <Title level={3} className="border-l-4 border-brand pl-4 mb-6">
               Bài viết khác
             </Title>
             <Row gutter={[24, 24]}>

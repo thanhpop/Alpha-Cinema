@@ -63,7 +63,7 @@ const AppHeader: React.FC = () => {
             >
               <span className="flex items-center min-w-0 font-medium text-gray-700 select-none whitespace-nowrap leading-normal">
                 <span className="hidden sm:inline">Xin chào,&nbsp;</span>
-                <span className="text-blue-600 font-bold truncate max-w-[110px] sm:max-w-[200px]">
+                <span className="text-brand font-bold truncate max-w-[110px] sm:max-w-[200px]">
                   {user.username}
                 </span>
               </span>
@@ -85,7 +85,7 @@ const AppHeader: React.FC = () => {
             <Button
               type="text"
               size="large"
-              className="!text-base font-semibold hover:text-blue-600"
+              className="!text-base font-semibold hover:text-brand"
               onClick={() => navigate(`/login`)}
             >
               Đăng Nhập
@@ -94,7 +94,7 @@ const AppHeader: React.FC = () => {
               type="primary"
               shape="round"
               size="large"
-              className="!text-base !px-6 bg-blue-600 font-semibold hover:bg-blue-500"
+              className="!text-base !px-6 bg-brand font-semibold hover:bg-brand-hover"
               onClick={() => navigate(`/register`)}
             >
               Đăng Ký

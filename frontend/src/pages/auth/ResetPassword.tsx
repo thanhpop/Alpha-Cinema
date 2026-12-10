@@ -14,8 +14,8 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 const PASSWORD_MIN_LENGTH = 6;
 const PASSWORD_MAX_LENGTH = 100;
 
-const gradientButtonClass =
-  "!bg-[linear-gradient(to_right,#0a64a7_0%,#258dcf_51%,#3db1f3_100%)] !border-none !text-white !font-semibold !shadow-[0_4px_15px_rgba(37,141,207,0.3)]";
+const submitButtonClass =
+  "!bg-brand hover:!bg-brand-hover !border-none !text-white !font-semibold !shadow-[0_4px_15px_rgba(3,89,157,0.3)]";
 
 const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -28,6 +28,7 @@ const ResetPassword: React.FC = () => {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
 
     if (!newPassword) {
       message.error("Vui lòng nhập mật khẩu mới");
@@ -147,7 +148,7 @@ const ResetPassword: React.FC = () => {
                   block
                   size="large"
                   loading={submitting}
-                  className={`h-12 text-base hover:opacity-90 transition-opacity ${gradientButtonClass}`}
+                  className={`h-12 text-base transition-colors ${submitButtonClass}`}
                 >
                   ĐẶT LẠI MẬT KHẨU
                 </Button>

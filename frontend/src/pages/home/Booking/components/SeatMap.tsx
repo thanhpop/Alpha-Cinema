@@ -14,7 +14,7 @@ type Props = {
 
 const LEGEND = [
   { label: "Ghế thường", className: "bg-white border-gray-300" },
-  { label: "Đang chọn", className: "bg-[rgb(3,89,157)] border-blue-600" },
+  { label: "Đang chọn", className: "bg-[rgb(3,89,157)] border-brand" },
   { label: "Đang giữ", className: "bg-[rgb(63,183,249)] border-blue-400" },
   { label: "Đã đặt", className: "bg-gray-300 border-gray-300" },
 ];

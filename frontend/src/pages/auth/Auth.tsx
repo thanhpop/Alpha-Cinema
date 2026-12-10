@@ -58,6 +58,8 @@ const Auth: React.FC = () => {
     roles: ["user"],
   });
 
+  const [submitting, setSubmitting] = useState(false);
+
   const handleLoginChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setLoginForm((prev) => ({ ...prev, [name]: value }));
@@ -80,7 +82,9 @@ const Auth: React.FC = () => {
 
   const handleLoginSubmit = async (e?: FormEvent) => {
     if (e) e.preventDefault();
+    if (submitting) return;
 
+    setSubmitting(true);
     try {
       const data = await authService.login({
         username: loginForm.username,
@@ -103,17 +107,21 @@ const Auth: React.FC = () => {
       }
     } catch (err) {
       message.error(getErrorMessage(err, "Đăng nhập thất bại"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleRegisterSubmit = async (e?: FormEvent) => {
     if (e) e.preventDefault();
+    if (submitting) return;
 
     if (registerForm.password !== registerForm.confirmPassword) {
       message.error("Mật khẩu và xác nhận mật khẩu không khớp");
       return;
     }
 
+    setSubmitting(true);
     try {
       await authService.register({
         username: registerForm.username,
@@ -130,11 +138,13 @@ const Auth: React.FC = () => {
       setActiveTab("login");
     } catch (err) {
       message.error(getErrorMessage(err, "Đăng ký thất bại"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const gradientButtonClass =
-    "!bg-[linear-gradient(to_right,#0a64a7_0%,#258dcf_51%,#3db1f3_100%)] !border-none !text-white !font-semibold !shadow-[0_4px_15px_rgba(37,141,207,0.3)]";
+  const submitButtonClass =
+    "!bg-brand hover:!bg-brand-hover !border-none !text-white !font-semibold !shadow-[0_4px_15px_rgba(3,89,157,0.3)]";
 
   return (
     <div className="flex flex-col items-center justify-center py-10 px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-64px)]">
@@ -208,7 +218,8 @@ const Auth: React.FC = () => {
                   htmlType="submit"
                   block
                   size="large"
-                  className={`h-12 text-base hover:opacity-90 transition-opacity ${gradientButtonClass}`}
+                  loading={submitting}
+                  className={`h-12 text-base transition-colors ${submitButtonClass}`}
                 >
                   ĐĂNG NHẬP
                 </Button>
@@ -324,7 +335,7 @@ const Auth: React.FC = () => {
                     <Option value="male">
                       <FontAwesomeIcon
                         icon={faMars}
-                        className="mr-2 text-blue-500"
+                        className="mr-2 text-brand"
                       />{" "}
                       Nam
                     </Option>
@@ -370,7 +381,8 @@ const Auth: React.FC = () => {
                   htmlType="submit"
                   block
                   size="large"
-                  className={`h-12 text-base hover:opacity-90 transition-opacity ${gradientButtonClass}`}
+                  loading={submitting}
+                  className={`h-12 text-base transition-colors ${submitButtonClass}`}
                 >
                   ĐĂNG KÝ
                 </Button>

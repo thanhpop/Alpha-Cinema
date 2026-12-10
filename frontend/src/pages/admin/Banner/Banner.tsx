@@ -8,28 +8,46 @@ import type { Banner } from "@/types/Banner";
 import { bannerService } from "@/services/bannerService";
 import { usePagedList } from "@/hooks/usePagedList";
 import { getErrorMessage } from "@/utils/getErrorMessage";
-import { Typography, Row, Col, Tag } from "antd";
+import { Typography, Row, Col, Tag, Input } from "antd";
 import BannerFormModal from "@/pages/admin/Banner/components/BannerFormModal";
 
 export default function BannerPage() {
   const { Title } = Typography;
   const {
     items: banners,
-    total,
     loading,
     reload: fetchBanners,
     pagination,
+    setFilters,
   } = usePagedList(bannerService.getPaged, {
-    initialFilters: {},
-    onError: () => message.error("Không tải được banner"),
+    initialFilters: { search: "" },
+    onError: (err) => message.error(getErrorMessage(err, "Không tải được banner")),
   });
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Banner | null>(null);
+  const [bannerCount, setBannerCount] = useState(0);
+  const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
-  const handleSubmit = async () => {
-    const values = await form.validateFields();
+  const openModal = async (banner: Banner | null) => {
+    setEditing(banner);
+    if (banner) form.setFieldsValue(banner);
+    else form.resetFields();
 
+    try {
+      const { totalItems } = await bannerService.getPaged({ page: 1, pageSize: 1 });
+      setBannerCount(totalItems);
+    } catch (err) {
+      message.error(getErrorMessage(err, "Không tải được số lượng banner"));
+    }
+    setOpen(true);
+  };
+
+  const handleSubmit = async () => {
+    const values = await form.validateFields().catch(() => null);
+    if (!values || saving) return;
+
+    setSaving(true);
     try {
       if (editing) {
         await bannerService.update(editing.id, values);
@@ -45,6 +63,8 @@ export default function BannerPage() {
       fetchBanners();
     } catch (err) {
       message.error(getErrorMessage(err, "Lưu banner thất bại"));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -65,6 +85,7 @@ export default function BannerPage() {
         <img
           src={url}
           alt="banner"
+          referrerPolicy="no-referrer"
           className="w-70 h-35 object-cover border border-[#e5e7eb]"
         />
       ),
@@ -82,11 +103,7 @@ export default function BannerPage() {
       align: "center",
       render: (_, record) => (
         <TableActions
-          onEdit={() => {
-            setEditing(record);
-            form.setFieldsValue(record);
-            setOpen(true);
-          }}
+          onEdit={() => openModal(record)}
           onDelete={async () => {
             await bannerService.delete(record.id);
             message.success("Đã xóa banner");
@@ -100,21 +117,21 @@ export default function BannerPage() {
 
   return (
     <>
-      <Row justify="space-between" align="middle" className="!mb-4">
+      <Title level={3}>Quản lý banner</Title>
+
+      <Row justify="space-between" align="middle" gutter={12} className="!mb-4">
         <Col>
-          <Title level={3} className="!m-0">
-            Quản lý banner
-          </Title>
+          <Input.Search
+            placeholder="Tìm theo tiêu đề"
+            allowClear
+            enterButton
+            onSearch={(v) => setFilters({ search: v })}
+            className="!w-[360px] !text-[16px]"
+          />
         </Col>
 
         <Col>
-          <AddButton
-            onClick={() => {
-              setEditing(null);
-              form.resetFields();
-              setOpen(true);
-            }}
-          >
+          <AddButton onClick={() => openModal(null)}>
             Thêm banner
           </AddButton>
         </Col>
@@ -132,7 +149,8 @@ export default function BannerPage() {
         open={open}
         isEditing={!!editing}
         form={form}
-        totalBanners={total}
+        totalBanners={bannerCount}
+        saving={saving}
         onOk={handleSubmit}
         onCancel={() => setOpen(false)}
       />

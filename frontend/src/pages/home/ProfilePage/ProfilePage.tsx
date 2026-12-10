@@ -131,6 +131,7 @@ const ProfilePage: React.FC = () => {
   }, [authUser]);
 
   const onFinishUpdateProfile = async (values: ProfileFormValues) => {
+    if (loading) return;
     setLoading(true);
     try {
       const updated = await userService.updateMe({
@@ -186,7 +187,7 @@ const ProfilePage: React.FC = () => {
               (e.target as HTMLImageElement).src = POSTER_FALLBACK;
             }}
           />
-          <span className="font-bold text-blue-600">{text}</span>
+          <span className="font-bold text-brand">{text}</span>
         </div>
       ),
     },
@@ -309,7 +310,7 @@ const ProfilePage: React.FC = () => {
             htmlType="submit"
             icon={<SaveOutlined />}
             loading={loading}
-            className="bg-blue-600"
+            className="bg-brand"
           >
             Lưu thay đổi
           </Button>
@@ -366,7 +367,7 @@ const ProfilePage: React.FC = () => {
                 <Avatar
                   size={100}
                   icon={<UserOutlined />}
-                  className="bg-blue-100 text-blue-600 mb-4"
+                  className="bg-blue-100 text-brand mb-4"
                 />
                 <Title level={4} className="mb-1">
                   {user.username}

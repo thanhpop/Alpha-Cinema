@@ -94,7 +94,7 @@ const AdminDashboard: React.FC = () => {
       dataIndex: "revenue",
       key: "revenue",
       render: (value) => (
-        <span className="font-bold text-blue-600">
+        <span className="font-bold text-brand">
           {value.toLocaleString("vi-VN")} đ
         </span>
       ),
@@ -147,7 +147,7 @@ const AdminDashboard: React.FC = () => {
       dataIndex: "revenue",
       key: "revenue",
       render: (val) => (
-        <span className="font-bold text-blue-600">
+        <span className="font-bold text-brand">
           {val.toLocaleString("vi-VN")} đ
         </span>
       ),
@@ -167,7 +167,7 @@ const AdminDashboard: React.FC = () => {
       return (
         <div className="bg-white p-3 rounded shadow-lg border border-gray-100">
           <p className="font-bold text-gray-700 mb-1">{label}</p>
-          <p className="text-blue-600 font-semibold">
+          <p className="text-brand font-semibold">
             Doanh thu: {Number(payload[0].value).toLocaleString("vi-VN")} ₫
           </p>
         </div>
@@ -204,7 +204,7 @@ const AdminDashboard: React.FC = () => {
               icon={<DownloadOutlined />}
               loading={exporting}
               onClick={handleExportPDF}
-              className="bg-blue-600 hover:bg-blue-500 text-white font-bold shadow-md"
+              className="bg-brand hover:bg-brand-hover text-white font-bold shadow-md"
             >
               Xuất báo cáo
             </Button>
@@ -216,7 +216,7 @@ const AdminDashboard: React.FC = () => {
               <Col xs={24} sm={12} xl={6}>
                 <Card className="shadow-sm border-none rounded-xl">
                   <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 text-2xl">
+                    <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center text-brand text-2xl">
                       <DollarCircleOutlined />
                     </div>
                     <div>
@@ -309,12 +309,12 @@ const AdminDashboard: React.FC = () => {
                           >
                             <stop
                               offset="5%"
-                              stopColor="#1677ff"
+                              stopColor="#03599d"
                               stopOpacity={0.8}
                             />
                             <stop
                               offset="95%"
-                              stopColor="#1677ff"
+                              stopColor="#03599d"
                               stopOpacity={0}
                             />
                           </linearGradient>
@@ -344,7 +344,7 @@ const AdminDashboard: React.FC = () => {
                         <Area
                           type="monotone"
                           dataKey="revenue"
-                          stroke="#1677ff"
+                          stroke="#03599d"
                           strokeWidth={3}
                           fillOpacity={1}
                           fill="url(#colorRevenue)"
@@ -381,13 +381,13 @@ const AdminDashboard: React.FC = () => {
                           </h4>
                           <p className="text-sm text-gray-500 mb-1">
                             Doanh thu:{" "}
-                            <span className="font-bold text-blue-600">
+                            <span className="font-bold text-brand">
                               {Number(movie.revenue).toLocaleString("vi-VN")} ₫
                             </span>
                           </p>
                           <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden">
                             <div
-                              className="bg-blue-600 h-full rounded-full"
+                              className="bg-brand h-full rounded-full"
                               style={{ width: `${movie.percent}%` }}
                             ></div>
                           </div>

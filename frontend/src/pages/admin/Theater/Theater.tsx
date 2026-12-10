@@ -39,6 +39,7 @@ const AdminTheaterPage: React.FC = () => {
   const [isEditModalVisible, setIsEditModalVisible] = useState<boolean>(false);
   const [isViewModalVisible, setIsViewModalVisible] = useState<boolean>(false);
   const [editing, setEditing] = useState<Theater | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const [form] = Form.useForm<Theater>();
   const [viewForm] = Form.useForm<Theater>();
@@ -76,8 +77,11 @@ const AdminTheaterPage: React.FC = () => {
   };
 
   const handleSave = async () => {
+    const values = await form.validateFields().catch(() => null);
+    if (!values || saving) return;
+
+    setSaving(true);
     try {
-      const values = await form.validateFields();
       const payload: TheaterPayload = {
         name: values.name,
         location: values.location,
@@ -94,6 +98,8 @@ const AdminTheaterPage: React.FC = () => {
       reload();
     } catch (err) {
       message.error(getErrorMessage(err, "Lỗi khi lưu rạp"));
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -179,6 +185,7 @@ const AdminTheaterPage: React.FC = () => {
         open={isEditModalVisible}
         isEditing={!!editing}
         form={form}
+        saving={saving}
         onOk={handleSave}
         onCancel={closeEditModal}
       />

@@ -10,6 +10,7 @@ interface ArticleFormModalProps {
   form: FormInstance;
   content: string;
   onContentChange: (value: string) => void;
+  saving: boolean;
   onOk: () => void;
   onCancel: () => void;
 }
@@ -20,6 +21,7 @@ const ArticleFormModal: React.FC<ArticleFormModalProps> = ({
   form,
   content,
   onContentChange,
+  saving,
   onOk,
   onCancel,
 }) => (
@@ -30,6 +32,7 @@ const ArticleFormModal: React.FC<ArticleFormModalProps> = ({
     onCancel={onCancel}
     onOk={onOk}
     okText="Lưu"
+    confirmLoading={saving}
   >
     <Form layout="vertical" form={form}>
       <Form.Item name="title" label="Tiêu đề" rules={[{ required: true }]}>

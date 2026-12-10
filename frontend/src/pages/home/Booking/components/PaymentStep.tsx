@@ -46,7 +46,7 @@ const PaymentStep: React.FC<Props> = ({
 }) => (
   <div className="space-y-6 animate-fade-in">
     <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
-      <Title level={4} className="border-l-4 border-blue-600 pl-3 !mb-6">
+      <Title level={4} className="border-l-4 border-brand pl-3 !mb-6">
         Thông tin khách hàng
       </Title>
 
@@ -66,7 +66,7 @@ const PaymentStep: React.FC<Props> = ({
     </div>
 
     <div className="bg-white p-8 rounded-xl shadow-sm border border-gray-200">
-      <Title level={4} className="mb-6 border-l-4 border-blue-600 pl-3">
+      <Title level={4} className="mb-6 border-l-4 border-brand pl-3">
         Phương thức thanh toán
       </Title>
       <div className="grid grid-cols-1 gap-4">
@@ -76,7 +76,7 @@ const PaymentStep: React.FC<Props> = ({
             onClick={() => onSelectPayment(method.id)}
             className={`cursor-pointer border rounded-lg p-4 flex items-center gap-4 transition-all duration-200 ${
               selectedPayment === method.id
-                ? "border-blue-600 bg-blue-50 ring-1 ring-blue-600 shadow-md"
+                ? "border-brand bg-blue-50 ring-1 ring-brand shadow-md"
                 : "border-gray-200 hover:border-gray-400 hover:bg-gray-50"
             }`}
           >
