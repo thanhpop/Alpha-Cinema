@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/useAuth";
 
 // Chỉ cho khách chưa đăng nhập vào (vd: /login); đã đăng nhập thì đưa về trang chính
 const GuestRoute: React.FC = () => {

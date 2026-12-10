@@ -16,6 +16,8 @@ import TableActions from "@/components/TableActions";
 import type { ColumnsType } from "antd/es/table";
 import type { Theater, TheaterPayload } from "@/types/Theater";
 import theaterService from "@/services/theaterService";
+import axios from "axios";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 import { usePagedList } from "@/hooks/usePagedList";
 import TheaterFormModal from "@/pages/admin/Theater/components/TheaterFormModal";
 import TheaterViewModal from "@/pages/admin/Theater/components/TheaterViewModal";
@@ -31,9 +33,9 @@ const AdminTheaterPage: React.FC = () => {
     pagination,
   } = usePagedList(theaterService.getPaged, {
     initialFilters: { search: "" },
-    onError: (err: any) => {
+    onError: (err) => {
       console.error("Load theaters error", err);
-      if (err?.response?.status === 401) {
+      if (axios.isAxiosError(err) && err.response?.status === 401) {
         message.error("Chưa xác thực (401). Vui lòng đăng nhập.");
       } else {
         message.error("Không thể tải danh sách rạp từ server");
@@ -97,12 +99,14 @@ const AdminTheaterPage: React.FC = () => {
       }
       closeEditModal();
       reload();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Save theater error", err);
-      if (err?.response?.data?.message)
-        message.error(err.response.data.message);
-      else if (err?.message) message.error(err.message);
-      else message.error("Lỗi khi lưu rạp");
+      message.error(
+        getErrorMessage(
+          err,
+          err instanceof Error && err.message ? err.message : "Lỗi khi lưu rạp",
+        ),
+      );
     }
   };
 
@@ -112,9 +116,10 @@ const AdminTheaterPage: React.FC = () => {
       await theaterService.deleteTheater(id);
       reload();
       message.success("Xóa rạp thành công");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Delete theater error", err);
-      if (err?.response?.status === 401) message.error("Không có quyền (401)");
+      if (axios.isAxiosError(err) && err.response?.status === 401)
+        message.error("Không có quyền (401)");
       else message.error("Xóa rạp thất bại");
     }
   };

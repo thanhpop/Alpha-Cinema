@@ -2,7 +2,7 @@ import instance from '@/config/axios';
 import type { Theater, TheaterPayload } from '@/types/Theater';
 import { mapPagedResult, toPagedParams, type PagedQuery, type PagedResult } from '@/types/Pagination';
 
-function toTheater(t: any): Theater {
+function toTheater(t: Partial<Record<keyof Theater, unknown>>): Theater {
   return {
     id: Number(t.id),
     name: String(t.name ?? ''),

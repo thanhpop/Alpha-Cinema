@@ -23,7 +23,9 @@ import {
   VideoCameraOutlined,
 } from "@ant-design/icons";
 
-import { showtimeService } from "@/services/showtimeService";
+import { showtimeService, type Showtime } from "@/services/showtimeService";
+import type { Movie } from "@/types/Movie";
+import type { Theater } from "@/types/Theater";
 import movieService from "@/services/movieService";
 import theaterService from "@/services/theaterService";
 
@@ -53,9 +55,9 @@ const BookingPage: React.FC = () => {
   const { showtimeId } = useParams<{ showtimeId: string }>();
   const navigate = useNavigate();
   const [currentStep, setCurrentStep] = useState<number>(1);
-  const [showtime, setShowtime] = useState<any>(null);
-  const [movie, setMovie] = useState<any>(null);
-  const [theater, setTheater] = useState<any>(null);
+  const [showtime, setShowtime] = useState<Showtime | null>(null);
+  const [movie, setMovie] = useState<Movie | null>(null);
+  const [theater, setTheater] = useState<Theater | null>(null);
 
   const [seats, setSeats] = useState<Seat[]>([]);
   const [selectedSeats, setSelectedSeats] = useState<Seat[]>([]);
@@ -139,7 +141,7 @@ const BookingPage: React.FC = () => {
       try {
         const data = await seatService.getSeatStatus(Number(showtimeId));
         setHoldSeatIds(data);
-      } catch (err) {
+      } catch {
         console.error("Không load được seat status");
       }
     };
@@ -196,7 +198,7 @@ const BookingPage: React.FC = () => {
         name: user.username ?? "",
         email: user.email ?? "",
       });
-    } catch (err) {
+    } catch {
       localStorage.removeItem("user");
       setContactInfo({
         name: "",
@@ -220,7 +222,7 @@ const BookingPage: React.FC = () => {
 
         setMovie(movieData);
         setTheater(theaterData);
-      } catch (err) {
+      } catch {
         message.error("Không tải được dữ liệu suất chiếu");
       }
     };
@@ -249,7 +251,7 @@ const BookingPage: React.FC = () => {
 
           setServerOffset(offset);
         }
-      } catch (err) {
+      } catch {
         console.error("Snapshot load failed");
       }
     };
@@ -349,8 +351,8 @@ const BookingPage: React.FC = () => {
       });
 
       window.location.href = paymentUrl;
-    } catch (err: any) {
-      message.error(err?.response?.data?.message || "Thanh toán thất bại");
+    } catch (err) {
+      message.error(getErrorMessage(err, "Thanh toán thất bại"));
     }
   };
 

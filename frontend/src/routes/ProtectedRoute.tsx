@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/useAuth";
 import ForbiddenPage from "@/pages/error/error_403";
 
 interface ProtectedRouteProps {

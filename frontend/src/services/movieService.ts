@@ -2,13 +2,28 @@ import instance from '@/config/axios';
 import type { Movie, ShowingMovie } from '@/types/Movie';
 import { mapPagedResult, toPagedParams, type PagedQuery, type PagedResult } from '@/types/Pagination';
 
-function normalizeGenres(m: any): string[] {
+type MovieDto = Omit<Movie, 'genres' | 'duration'> & {
+    id: number | string;
+    genres?: (string | { name?: string })[];
+    duration?: number | string;
+    originalLanguage?: string;
+    original_language?: string;
+    poster_path?: string;
+    hasShowtimes?: boolean;
+};
+
+export type MoviePayload = Omit<Movie, 'id' | 'endDate'> & { endDate?: string | null };
+
+function normalizeGenres(m: MovieDto): string[] {
     if (!m) return [];
-    if (Array.isArray(m.genres)) return m.genres.map((g: any) => (typeof g === 'string' ? g : g?.name)).filter(Boolean);
+    if (Array.isArray(m.genres))
+        return m.genres
+            .map((g) => (typeof g === 'string' ? g : g?.name))
+            .filter((g): g is string => Boolean(g));
     return [];
 }
 
-function toMovie(m: any): Movie {
+function toMovie(m: MovieDto): Movie {
     return {
         id: Number(m.id),
         title: m.title,
@@ -28,7 +43,7 @@ function toMovie(m: any): Movie {
     };
 }
 
-function toShowingMovie(m: any): ShowingMovie {
+function toShowingMovie(m: MovieDto): ShowingMovie {
     return { ...toMovie(m), hasShowtimes: Boolean(m.hasShowtimes) };
 }
 
@@ -57,13 +72,13 @@ export const movieService = {
         return toMovie(res.data.data);
     },
 
-    async createMovie(payload: Omit<Movie, 'id'>): Promise<Movie> {
+    async createMovie(payload: MoviePayload): Promise<Movie> {
         const res = await instance.post('/movie', payload);
         const movie = res.data.data;
         return toMovie(movie);
     },
 
-    async updateMovie(id: number, payload: Omit<Movie, 'id'>): Promise<Movie> {
+    async updateMovie(id: number, payload: MoviePayload): Promise<Movie> {
         const body = { ...payload, id: Number(id) };
         const res = await instance.put(`/movie/${encodeURIComponent(String(id))}`, body);
         const movie = res.data.data;

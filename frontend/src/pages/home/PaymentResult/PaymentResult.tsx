@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Result, Button, message, Typography } from "antd";
 import { paymentService } from "@/services/paymentService";
 import { reservationService } from "@/services/reservationService";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const { Text } = Typography;
 
@@ -60,10 +61,10 @@ export default function PaymentResult(): JSX.Element {
         } else {
           await reservationService.cancelReservation(qp.txnRef);
         }
-      } catch (err: any) {
+      } catch (err) {
         console.error(err);
         message.error(
-          err?.response?.data?.message || "Có lỗi xảy ra khi xử lý giao dịch",
+          getErrorMessage(err, "Có lỗi xảy ra khi xử lý giao dịch"),
         );
       }
     };
@@ -81,7 +82,7 @@ export default function PaymentResult(): JSX.Element {
     }, 1000);
 
     return () => clearInterval(t);
-  }, [secondsLeft]);
+  }, [secondsLeft, navigate]);
 
   return (
     <div

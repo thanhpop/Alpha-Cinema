@@ -26,7 +26,12 @@ export interface Showtime {
   seats?: Seat[];
 }
 
-function toShowtime(s: any): Showtime {
+type SeatDto = Partial<Record<keyof Seat, unknown>>;
+type ShowtimeDto = Partial<Record<Exclude<keyof Showtime, "seats">, unknown>> & {
+  seats?: SeatDto[];
+};
+
+function toShowtime(s: ShowtimeDto): Showtime {
   return {
     id: Number(s.id),
     movieId: Number(s.movieId),
@@ -43,7 +48,7 @@ function toShowtime(s: any): Showtime {
     totalSeats: Number(s.totalSeats),
     availableSeats: Number(s.availableSeats),
     seats: Array.isArray(s.seats)
-      ? s.seats.map((seat: any) => ({
+      ? s.seats.map((seat) => ({
           id: Number(seat.id),
           showtimeId: Number(seat.showtimeId),
           seatNumber: String(seat.seatNumber),

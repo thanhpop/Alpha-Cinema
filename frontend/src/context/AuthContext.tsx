@@ -1,26 +1,11 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   tokenStore,
   onSessionExpired,
   USER_STORAGE_KEY,
 } from "@/config/tokenStore";
 import { authService } from "@/services/authService";
-
-// Thông tin hiển thị lưu localStorage; access token chỉ nằm trong bộ nhớ (tokenStore)
-interface StoredUser {
-  userId: number;
-  username: string;
-  email: string;
-  role: string;
-}
-
-interface AuthContextType {
-  user: StoredUser | null;
-  login: (userData: StoredUser, accessToken: string) => void;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, type StoredUser } from "./useAuth";
 
 const readStoredUser = (): StoredUser | null => {
   const raw = localStorage.getItem(USER_STORAGE_KEY);
@@ -67,10 +52,4 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used within AuthProvider");
-  return context;
 };

@@ -11,6 +11,11 @@ export default function QuillEditor({ value, onChange }: Props) {
   const editorRef = useRef<HTMLDivElement | null>(null);
   const quillRef = useRef<Quill | null>(null);
   const isSettingContent = useRef(false);
+  const onChangeRef = useRef(onChange);
+
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
 
   useEffect(() => {
     if (!editorRef.current || quillRef.current) return;
@@ -31,7 +36,7 @@ export default function QuillEditor({ value, onChange }: Props) {
 
     quill.on("text-change", () => {
       if (isSettingContent.current) return;
-      onChange?.(quill.root.innerHTML);
+      onChangeRef.current?.(quill.root.innerHTML);
     });
 
     quillRef.current = quill;

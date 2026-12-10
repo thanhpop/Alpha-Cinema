@@ -12,7 +12,7 @@ export type RoomPayload = Pick<
   "theaterId" | "name" | "rowCount" | "seatsPerRow"
 >;
 
-function toRoom(r: any): Room {
+function toRoom(r: Partial<Record<keyof Room, unknown>>): Room {
   return {
     id: Number(r.id),
     theaterId: Number(r.theaterId),

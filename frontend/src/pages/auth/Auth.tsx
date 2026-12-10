@@ -13,7 +13,7 @@ import {
 import { message, Tabs, Input, Button, DatePicker, Select } from "antd";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/useAuth";
 import { authService } from "@/services/authService";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 
@@ -74,7 +74,7 @@ const Auth: React.FC = () => {
     setRegisterForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleDateChange = (_: any, dateString: string | string[]) => {
+  const handleDateChange = (_: unknown, dateString: string | string[]) => {
     setRegisterForm((prev) => ({ ...prev, dob: dateString as string }));
   };
 

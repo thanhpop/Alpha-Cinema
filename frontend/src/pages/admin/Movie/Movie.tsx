@@ -22,7 +22,8 @@ import { AGE_RATINGS } from "@/utils/ageRating";
 import AgeRatingBadge from "@/components/AgeRatingBadge";
 
 import { usePagedList } from "@/hooks/usePagedList";
-import movieService from "@/services/movieService";
+import movieService, { type MoviePayload } from "@/services/movieService";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 import MovieFormModal from "@/pages/admin/Movie/components/MovieFormModal";
 import MovieViewModal from "@/pages/admin/Movie/components/MovieViewModal";
 import MovieApiSearchModal from "@/pages/admin/Movie/components/MovieApiSearchModal";
@@ -33,6 +34,44 @@ const apiKey = import.meta.env.VITE_TMDB_API_KEY;
 
 const apiUrl = import.meta.env.VITE_TMDB_API_URL;
 const imageUrl = import.meta.env.VITE_TMDB_IMAGE_URL;
+
+type MovieFormValues = Omit<
+  Movie,
+  "id" | "releaseDate" | "releaseDateIso" | "endDate" | "endDateIso"
+> & {
+  releaseDate: moment.Moment;
+  endDate?: moment.Moment | null;
+};
+
+interface TmdbSearchItem {
+  id: number;
+  title: string;
+  release_date?: string;
+  imdb_id?: string;
+  poster_path?: string;
+}
+
+interface TmdbVideo {
+  key: string;
+  site: string;
+  type: string;
+  official?: boolean;
+}
+
+interface TmdbMovieDetails {
+  id?: number;
+  overview?: string;
+  runtime?: number;
+  original_language?: string;
+  originalLanguage?: string;
+  release_date?: string;
+  poster_path?: string;
+  imdb_id?: string;
+  genres?: { name: string }[];
+}
+
+const isUnauthorized = (err: unknown) =>
+  axios.isAxiosError(err) && err.response?.status === 401;
 
 const MovieSchema = z.object({
   id: z.number(),
@@ -61,9 +100,9 @@ const MoviePage: React.FC = () => {
     pagination,
   } = usePagedList(movieService.getPaged, {
     initialFilters: { search: "" },
-    onError: (err: any) => {
+    onError: (err) => {
       console.error("Load movies error", err);
-      if (err?.response?.status === 401) {
+      if (isUnauthorized(err)) {
         message.error("Chưa xác thực (401). Vui lòng đăng nhập.");
       } else {
         message.error("Không thể tải danh sách phim từ server");
@@ -76,8 +115,8 @@ const MoviePage: React.FC = () => {
   const [apiResults, setApiResults] = useState<ApiMovie[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
 
-  const [form] = Form.useForm<any>();
-  const [viewForm] = Form.useForm<any>();
+  const [form] = Form.useForm<MovieFormValues>();
+  const [viewForm] = Form.useForm<Partial<Movie>>();
 
   const normalizeGenre = (g?: string) => {
     if (!g || typeof g !== "string") return "";
@@ -160,11 +199,11 @@ const MoviePage: React.FC = () => {
       const end = values.endDate;
       const endIso = end ? end.format("YYYY-MM-DD") : null;
 
-      const sanitizedGenres: string[] = (values.genres || []).map((g: any) =>
+      const sanitizedGenres: string[] = (values.genres || []).map((g) =>
         normalizeGenre(String(g)),
       );
 
-      const payload: Omit<Movie, "id"> = {
+      const payload: MoviePayload = {
         title: values.title,
         overview: values.overview,
         genres: sanitizedGenres,
@@ -198,12 +237,14 @@ const MoviePage: React.FC = () => {
       }
       closeEditModal();
       reload();
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      if (err?.response?.data?.message)
-        message.error(err.response.data.message);
-      else if (err?.message) message.error(err.message);
-      else message.error("Lỗi khi lưu phim");
+      message.error(
+        getErrorMessage(
+          err,
+          err instanceof Error && err.message ? err.message : "Lỗi khi lưu phim",
+        ),
+      );
     }
   };
 
@@ -212,9 +253,9 @@ const MoviePage: React.FC = () => {
       await movieService.deleteMovie(id);
       reload();
       message.success("Xóa phim thành công");
-    } catch (err: any) {
+    } catch (err) {
       console.error("Delete error", err);
-      if (err?.response?.status === 401) message.error("Không có quyền (401)");
+      if (isUnauthorized(err)) message.error("Không có quyền (401)");
       else message.error("Xóa phim thất bại");
     }
   };
@@ -225,11 +266,11 @@ const MoviePage: React.FC = () => {
       const endpoint = `${apiUrl}/search/movie?query=${encodeURIComponent(
         value,
       )}&language=vi-VN&page=1`;
-      const res = await axios.get(endpoint, {
+      const res = await axios.get<{ results?: TmdbSearchItem[] }>(endpoint, {
         headers: { Authorization: `Bearer ${apiKey}` },
       });
       const json = res.data;
-      const results = (json.results || []).map((m: any) => ({
+      const results: ApiMovie[] = (json.results || []).map((m) => ({
         id: m.id,
         Title: m.title,
         Year: m.release_date ? m.release_date.slice(0, 4) : "",
@@ -246,19 +287,22 @@ const MoviePage: React.FC = () => {
     movieId: number,
   ): Promise<string | undefined> => {
     try {
-      const res = await axios.get(`${apiUrl}/movie/${movieId}/videos`, {
-        headers: { Authorization: `Bearer ${apiKey}` },
-      });
+      const res = await axios.get<{ results?: TmdbVideo[] }>(
+        `${apiUrl}/movie/${movieId}/videos`,
+        {
+          headers: { Authorization: `Bearer ${apiKey}` },
+        },
+      );
 
       const videos = res.data?.results || [];
 
       // Ưu tiên: Official YouTube Trailer
       const trailer =
         videos.find(
-          (v: any) =>
+          (v) =>
             v.site === "YouTube" && v.type === "Trailer" && v.official === true,
         ) ||
-        videos.find((v: any) => v.site === "YouTube" && v.type === "Trailer");
+        videos.find((v) => v.site === "YouTube" && v.type === "Trailer");
 
       if (!trailer?.key) return undefined;
 
@@ -271,7 +315,7 @@ const MoviePage: React.FC = () => {
 
   const handleApiSelect = async (item: ApiMovie) => {
     try {
-      const detailsRes = await axios.get(
+      const detailsRes = await axios.get<TmdbMovieDetails>(
         `${apiUrl}/movie/${item.id}?language=vi-VN`,
         {
           headers: { Authorization: `Bearer ${apiKey}` },
@@ -296,7 +340,7 @@ const MoviePage: React.FC = () => {
       else if (originalLang === "zh") langLabel = "Tiếng Trung";
 
       const genreNames: string[] = (details.genres || [])
-        .map((g: any) => normalizeGenre(g.name))
+        .map((g) => normalizeGenre(g.name))
         .slice(0, 3);
       const imdbFromTmdb = details.imdb_id ?? undefined;
       const filmIdFromTmdb = details.id ? String(details.id) : undefined;

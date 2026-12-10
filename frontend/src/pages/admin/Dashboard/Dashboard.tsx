@@ -154,7 +154,15 @@ const AdminDashboard: React.FC = () => {
     },
   ];
 
-  const CustomTooltip = ({ active, payload, label }: any) => {
+  const CustomTooltip = ({
+    active,
+    payload,
+    label,
+  }: {
+    active?: boolean;
+    payload?: { value?: number | string }[];
+    label?: string | number;
+  }) => {
     if (active && payload && payload.length) {
       return (
         <div className="bg-white p-3 rounded shadow-lg border border-gray-100">

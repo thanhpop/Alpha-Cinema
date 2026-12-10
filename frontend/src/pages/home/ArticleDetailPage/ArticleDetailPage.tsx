@@ -19,37 +19,37 @@ export default function ArticleDetailPage() {
   const [otherArticles, setOtherArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const fetchDetail = async () => {
-    try {
-      setLoading(true);
-      const res = await articleService.getById(Number(id));
-      setArticle(res.data.data);
-      fetchOtherArticles(res.data.data);
-    } catch {
-      navigate("/404");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchOtherArticles = async (current: Article) => {
-    try {
-      const res = await articleService.getActive();
-      const others = (res.data.data || []).filter((a) => a.id !== current.id);
-      const sameCategory = others.filter((a) => a.category === current.category);
-      const rest = others.filter((a) => a.category !== current.category);
-      setOtherArticles([...sameCategory, ...rest].slice(0, OTHER_ARTICLES_LIMIT));
-    } catch {
-      setOtherArticles([]);
-    }
-  };
-
   useEffect(() => {
-    if (id) {
-      window.scrollTo({ top: 0 });
-      fetchDetail();
-    }
-  }, [id]);
+    if (!id) return;
+
+    const fetchOtherArticles = async (current: Article) => {
+      try {
+        const res = await articleService.getActive();
+        const others = (res.data.data || []).filter((a) => a.id !== current.id);
+        const sameCategory = others.filter((a) => a.category === current.category);
+        const rest = others.filter((a) => a.category !== current.category);
+        setOtherArticles([...sameCategory, ...rest].slice(0, OTHER_ARTICLES_LIMIT));
+      } catch {
+        setOtherArticles([]);
+      }
+    };
+
+    const fetchDetail = async () => {
+      try {
+        setLoading(true);
+        const res = await articleService.getById(Number(id));
+        setArticle(res.data.data);
+        fetchOtherArticles(res.data.data);
+      } catch {
+        navigate("/404");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    window.scrollTo({ top: 0 });
+    fetchDetail();
+  }, [id, navigate]);
 
   if (loading || !article) {
     return (

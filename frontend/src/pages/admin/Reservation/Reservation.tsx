@@ -156,7 +156,7 @@ export default function ReservationPage() {
           min={0}
           style={{ width: 140 }}
           onChange={(value) =>
-            setPriceRange(([_, max]) => [value ?? null, max])
+            setPriceRange(([, max]) => [value ?? null, max])
           }
         />
 
@@ -165,7 +165,7 @@ export default function ReservationPage() {
           min={0}
           style={{ width: 140 }}
           onChange={(value) =>
-            setPriceRange(([min, _]) => [min, value ?? null])
+            setPriceRange(([min]) => [min, value ?? null])
           }
         />
         <Select

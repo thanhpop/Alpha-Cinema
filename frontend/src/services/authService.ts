@@ -7,7 +7,7 @@ import type {
   AuthResponse,
 } from "@/types/Auth";
 
-function toAuthResponse(d: any): AuthResponse {
+function toAuthResponse(d: Partial<Record<keyof AuthResponse, unknown>>): AuthResponse {
   return {
     accessToken: String(d.accessToken ?? ""),
     userId: Number(d.userId),

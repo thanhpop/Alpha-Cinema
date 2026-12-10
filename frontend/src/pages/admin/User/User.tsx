@@ -12,7 +12,7 @@ import type { ColumnsType } from "antd/es/table";
 import dayjs from "dayjs";
 import { userService, GENDER_OPTIONS, type User } from "@/services/userService";
 import { usePagedList } from "@/hooks/usePagedList";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/useAuth";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import UserFormModal, {
   type UserFormValues,

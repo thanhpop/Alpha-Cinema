@@ -17,7 +17,7 @@ import {
 } from "@ant-design/icons";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import logo from "@/assets/logo-cinema2.png";
-import { useAuth } from "@/context/AuthContext";
+import { useAuth } from "@/context/useAuth";
 import ChangePasswordForm from "@/components/ChangePasswordForm";
 
 const { Header, Sider, Content } = Layout;

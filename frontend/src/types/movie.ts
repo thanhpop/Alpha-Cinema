@@ -26,7 +26,7 @@ export interface ApiMovie {
     id: number;
     Title: string;
     Year: string;
-    Genre: string;
+    Genre?: string;
     imdbID?: string;
     Poster?: string;
 }
