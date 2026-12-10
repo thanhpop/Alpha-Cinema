@@ -1,10 +1,8 @@
 import { createContext, useContext } from "react";
 
-// Thông tin hiển thị lưu localStorage; access token chỉ nằm trong bộ nhớ (tokenStore)
 export interface StoredUser {
   userId: number;
   username: string;
-  email: string;
   role: string;
 }
 

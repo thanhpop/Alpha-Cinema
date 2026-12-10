@@ -33,6 +33,7 @@ import { reservationService } from "@/services/reservationService";
 import { paymentService } from "@/services/paymentService";
 import { seatSessionService } from "@/services/seatSessionService";
 import { seatService } from "@/services/seatService";
+import { userService } from "@/services/userService";
 import type { Seat } from "@/types/Seat";
 import { createSeatStream } from "@/services/seatStreamService";
 import { getErrorMessage } from "@/utils/getErrorMessage";
@@ -181,30 +182,12 @@ const BookingPage: React.FC = () => {
   };
 
   useEffect(() => {
-    const userStr = localStorage.getItem("user");
+    if (!localStorage.getItem("user")) return;
 
-    if (!userStr) {
-      setContactInfo({
-        name: "",
-        email: "",
-      });
-      return;
-    }
-
-    try {
-      const user = JSON.parse(userStr);
-
-      setContactInfo({
-        name: user.username ?? "",
-        email: user.email ?? "",
-      });
-    } catch {
-      localStorage.removeItem("user");
-      setContactInfo({
-        name: "",
-        email: "",
-      });
-    }
+    userService
+      .getMe()
+      .then((me) => setContactInfo({ name: me.username, email: me.email }))
+      .catch(() => message.error("Không thể tải thông tin liên hệ"));
   }, []);
 
   useEffect(() => {

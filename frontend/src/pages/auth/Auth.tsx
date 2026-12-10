@@ -90,7 +90,6 @@ const Auth: React.FC = () => {
       const userData = {
         userId: data.userId,
         username: data.username,
-        email: data.email,
         role: data.role,
       };
 

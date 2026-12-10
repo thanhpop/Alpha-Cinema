@@ -10,7 +10,6 @@ namespace backend.DTO.Auth
 
         public string? Email { get; set; }
 
-        // Refresh token chỉ gửi qua cookie HttpOnly, không trả trong body để JS không đọc được
         [JsonIgnore]
         public string? RefreshToken { get; set; }
 

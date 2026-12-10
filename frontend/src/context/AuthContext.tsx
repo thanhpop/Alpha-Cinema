@@ -12,9 +12,8 @@ const readStoredUser = (): StoredUser | null => {
   if (!raw) return null;
 
   try {
-    const { accessToken, ...user } = JSON.parse(raw);
-    // Bản cũ lưu cả accessToken trong localStorage: xóa đi
-    if (accessToken !== undefined) {
+    const { accessToken, email, ...user } = JSON.parse(raw);
+    if (accessToken !== undefined || email !== undefined) {
       localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
     }
     return user;
@@ -27,10 +26,8 @@ const readStoredUser = (): StoredUser | null => {
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
-  // Đọc ngay khi khởi tạo để guard route không redirect nhầm lúc F5
   const [user, setUser] = useState<StoredUser | null>(readStoredUser);
 
-  // Refresh token hết hạn / bị thu hồi thì về trạng thái chưa đăng nhập
   useEffect(() => onSessionExpired(() => setUser(null)), []);
 
   const login = (userData: StoredUser, accessToken: string) => {
@@ -40,7 +37,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const logout = () => {
-    // Thu hồi refresh token và xóa cookie phía server; lỗi thì vẫn đăng xuất ở client
     authService.logout().catch(() => {});
     tokenStore.clear();
     localStorage.removeItem(USER_STORAGE_KEY);

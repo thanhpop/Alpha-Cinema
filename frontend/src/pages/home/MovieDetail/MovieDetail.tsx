@@ -9,7 +9,9 @@ import {
   Typography,
   Spin,
   Empty,
+  message,
 } from "antd";
+import axios from "axios";
 import {
   PlayCircleOutlined,
   ClockCircleOutlined,
@@ -22,6 +24,7 @@ import ShowtimeSchedule from "@/components/ShowtimeSchedule";
 import AgeRatingBadge from "@/components/AgeRatingBadge";
 import TrailerModal from "@/components/TrailerModal";
 import { AGE_RATING_INFO } from "@/utils/ageRating";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const { Content } = Layout;
 const { Title, Paragraph } = Typography;
@@ -43,14 +46,19 @@ const MovieDetailPage: React.FC = () => {
       try {
         setMovie(await movieService.getMovieById(Number(id)));
       } catch (err) {
-        console.error("Failed to load data", err);
+        const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+        if (status === 404 || status === 400) {
+          navigate("/404", { replace: true });
+          return;
+        }
+        message.error(getErrorMessage(err, "Không thể tải thông tin phim"));
       } finally {
         setLoading(false);
       }
     };
 
     fetchData();
-  }, [id]);
+  }, [id, navigate]);
 
   if (loading)
     return (
@@ -61,7 +69,7 @@ const MovieDetailPage: React.FC = () => {
   if (!movie)
     return (
       <div className="flex justify-center items-center min-h-screen">
-        <Empty description="Không tìm thấy phim" />
+        <Empty description="Không thể tải thông tin phim" />
       </div>
     );
 

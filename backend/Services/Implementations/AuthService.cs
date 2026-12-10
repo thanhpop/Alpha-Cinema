@@ -29,6 +29,7 @@ namespace backend.Service.Implementations
         private readonly TimeSpan _refreshReuseGrace = TimeSpan.FromSeconds(30);
         private readonly TimeSpan _resetTokenLifetime = TimeSpan.FromMinutes(15);
         private readonly TimeSpan _resetRequestCooldown = TimeSpan.FromSeconds(60);
+        private static readonly string DummyPasswordHash = BCrypt.Net.BCrypt.HashPassword(Guid.NewGuid().ToString());
         public AuthService(AppDbContext db, IConfiguration config, ILogger<AuthService> logger,
             IConnectionMultiplexer redis, IEmailService email)
         {
@@ -80,10 +81,9 @@ namespace backend.Service.Implementations
                 .Include(u => u.Role)
         .FirstOrDefaultAsync(u => u.username == dto.Username);
 
-            if (user == null) throw invalidCredentials;
-
-            var ok = BCrypt.Net.BCrypt.Verify(dto.Password, user.password ?? string.Empty);
-            if (!ok) throw invalidCredentials;
+            var hash = string.IsNullOrEmpty(user?.password) ? DummyPasswordHash : user.password;
+            var ok = BCrypt.Net.BCrypt.Verify(dto.Password, hash);
+            if (user == null || !ok) throw invalidCredentials;
 
 
             var (token, expire) = CreateJwtToken(user);

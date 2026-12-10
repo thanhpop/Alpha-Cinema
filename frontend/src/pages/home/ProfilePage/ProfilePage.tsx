@@ -123,7 +123,7 @@ const ProfilePage: React.FC = () => {
         setUser({
           id: stored.userId,
           username: stored.username,
-          email: stored.email,
+          email: "",
           phone: null,
           gender: null,
           dateOfBirth: null,
