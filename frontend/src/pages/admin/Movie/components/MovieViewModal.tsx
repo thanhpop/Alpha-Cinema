@@ -32,29 +32,13 @@ const MovieViewModal: React.FC<MovieViewModalProps> = ({
             {() => {
               const src = viewForm.getFieldValue("poster");
               return (
-                <div
-                  style={{
-                    width: "100%",
-                    aspectRatio: "2 / 3",
-                    background: "#f5f5f5",
-                    borderRadius: 8,
-                    overflow: "hidden",
-                  }}
-                >
-                  <img
-                    src={src}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      display: "block",
-                    }}
-                  />
+                <div className="w-full aspect-[2/3] bg-[#f5f5f5] rounded-lg overflow-hidden">
+                  <img src={src} className="w-full h-full object-cover block" />
                 </div>
               );
             }}
           </Form.Item>
-          <div style={{ marginTop: 16 }} />
+          <div className="mt-4" />
           <Form.Item label="Poster">
             <Input readOnly value={viewForm.getFieldValue("poster") || ""} />
           </Form.Item>
@@ -156,7 +140,7 @@ const MovieViewModal: React.FC<MovieViewModalProps> = ({
           </Form.Item>
 
           {viewForm.getFieldValue("trailer") && (
-            <div style={{ marginTop: 12 }}>
+            <div className="mt-3">
               <iframe
                 width="100%"
                 height="315"
@@ -166,7 +150,7 @@ const MovieViewModal: React.FC<MovieViewModalProps> = ({
                 title="Trailer"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
-                style={{ borderRadius: 8 }}
+                className="rounded-lg"
               />
             </div>
           )}

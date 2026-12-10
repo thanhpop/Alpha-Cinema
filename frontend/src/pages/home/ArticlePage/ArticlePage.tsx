@@ -12,6 +12,7 @@ import {
 import { articleService } from "@/services/ArticleService";
 import type { Article } from "@/types/Article";
 import ArticleCard from "@/components/ArticleCard";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const { Content } = Layout;
 const { Title } = Typography;
@@ -26,8 +27,8 @@ const ArticlePage: React.FC = () => {
       setLoading(true);
       const res = await articleService.getActive();
       setArticles(res.data.data || []);
-    } catch {
-      message.error("Không tải được tin tức");
+    } catch (err) {
+      message.error(getErrorMessage(err, "Không tải được tin tức"));
     } finally {
       setLoading(false);
     }

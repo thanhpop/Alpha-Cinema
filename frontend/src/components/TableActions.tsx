@@ -10,8 +10,6 @@ interface TableActionsProps {
   editDisabled?: boolean;
 }
 
-const iconStyle = { fontSize: 18 };
-
 const TableActions: React.FC<TableActionsProps> = ({
   onView,
   onEdit,
@@ -24,15 +22,15 @@ const TableActions: React.FC<TableActionsProps> = ({
     {onView && (
       <Button
         type="text"
-        icon={<EyeOutlined style={iconStyle} />}
-        style={{ color: "#1677ff" }}
+        icon={<EyeOutlined className="!text-[18px]" />}
+        className="!text-[#1677ff]"
         onClick={onView}
       />
     )}
     {onEdit && (
       <Button
         type="text"
-        icon={<EditOutlined style={iconStyle} />}
+        icon={<EditOutlined className="!text-[18px]" />}
         style={editDisabled ? undefined : { color: "#52c41a" }}
         disabled={editDisabled}
         onClick={onEdit}
@@ -50,7 +48,7 @@ const TableActions: React.FC<TableActionsProps> = ({
           type="text"
           danger
           disabled={deleteDisabled}
-          icon={<DeleteOutlined style={iconStyle} />}
+          icon={<DeleteOutlined className="!text-[18px]" />}
         />
       </Popconfirm>
     )}

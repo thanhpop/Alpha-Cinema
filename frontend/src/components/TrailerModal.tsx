@@ -33,44 +33,17 @@ const TrailerModal: React.FC<TrailerModalProps> = ({
     centered
     destroyOnHidden
     closeIcon={
-      <CloseOutlined
-        style={{
-          color: "white",
-          fontSize: "24px",
-          backgroundColor: "rgba(0,0,0,0.5)",
-          borderRadius: "50%",
-          padding: "8px",
-          width: "40px",
-          height: "40px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      />
+      <CloseOutlined className="!text-white !text-[24px] !bg-[rgba(0,0,0,0.5)] !rounded-[50%] !p-2 !w-10 !h-10 !flex !items-center !justify-center" />
     }
     styles={{
       mask: { backgroundColor: "rgba(0, 0, 0, 0.7)" },
       body: { padding: 0, backgroundColor: "black" },
     }}
   >
-    <div
-      style={{
-        position: "relative",
-        paddingBottom: "56.25%",
-        height: 0,
-        overflow: "hidden",
-      }}
-    >
+    <div className="relative pb-[56.25%] h-0 overflow-hidden">
       <iframe
         title="Movie Trailer"
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          width: "100%",
-          height: "100%",
-          border: 0,
-        }}
+        className="absolute top-0 left-0 w-full h-full border-0"
         src={getEmbedUrl(trailerUrl)}
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
         allowFullScreen

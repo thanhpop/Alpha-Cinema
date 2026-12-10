@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button, Divider, Empty, Spin, Typography } from "antd";
+import { Button, Divider, Empty, Spin, Typography, message } from "antd";
 import { EnvironmentOutlined } from "@ant-design/icons";
 
 import { showtimeService } from "@/services/showtimeService";
@@ -8,6 +8,8 @@ import type { Showtime } from "@/types/Showtime";
 
 import theaterService from "@/services/theaterService";
 import type { Theater } from "@/types/Theater";
+import { useAuth } from "@/context/useAuth";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const { Text } = Typography;
 
@@ -96,6 +98,7 @@ const processShowtimesToSchedule = (
 
 const ShowtimeSchedule: React.FC<{ movieId: number }> = ({ movieId }) => {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const [loading, setLoading] = useState(false);
   const [schedules, setSchedules] = useState<UISchedule[]>([]);
@@ -135,7 +138,7 @@ const ShowtimeSchedule: React.FC<{ movieId: number }> = ({ movieId }) => {
         );
         setSelectedDate(generateNext7Days()[0]);
       } catch (err) {
-        console.error("Failed to load showtimes", err);
+        message.error(getErrorMessage(err, "Không thể tải lịch chiếu"));
       } finally {
         setLoading(false);
       }
@@ -145,26 +148,7 @@ const ShowtimeSchedule: React.FC<{ movieId: number }> = ({ movieId }) => {
   }, [movieId]);
 
   const handleShowtimeClick = (showtimeId: number) => {
-    const userStr = localStorage.getItem("user");
-
-    if (!userStr) {
-      navigate("/login");
-      return;
-    }
-
-    try {
-      const user = JSON.parse(userStr);
-
-      if (!user.userId) {
-        navigate("/login");
-        return;
-      }
-
-      navigate(`/booking/${showtimeId}`);
-    } catch {
-      localStorage.removeItem("user");
-      navigate("/login");
-    }
+    navigate(user ? `/booking/${showtimeId}` : "/login");
   };
 
   const currentSchedule = schedules.find((s) => s.dateKey === selectedDate);

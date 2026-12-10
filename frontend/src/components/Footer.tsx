@@ -10,10 +10,7 @@ const { Footer } = Layout;
 
 const AppFooter: React.FC = () => {
   return (
-    <Footer
-      style={{ backgroundColor: "#151720", color: "#ffffff" }}
-      className="pt-16 pb-8 border-t border-gray-800"
-    >
+    <Footer className="pt-16 pb-8 border-t border-gray-800 !bg-[#151720] !text-white">
       <div className="max-w-7xl mx-auto px-4">
         <Row gutter={[48, 32]}>
           <Col xs={24} md={8}>
@@ -30,7 +27,7 @@ const AppFooter: React.FC = () => {
                 rel="noreferrer"
                 className="w-10 h-10 bg-[#2b2d38] rounded-full flex items-center justify-center hover:bg-[#1877F2] transition-all duration-300"
               >
-                <FacebookFilled style={{ fontSize: "25px", color: "white" }} />
+                <FacebookFilled className="!text-[25px] !text-white" />
               </a>
 
               <a
@@ -39,7 +36,7 @@ const AppFooter: React.FC = () => {
                 rel="noreferrer"
                 className="w-10 h-10 bg-[#2b2d38] rounded-full flex items-center justify-center hover:bg-gradient-to-tr  transition-all duration-300"
               >
-                <InstagramFilled style={{ fontSize: "25px", color: "white" }} />
+                <InstagramFilled className="!text-[25px] !text-white" />
               </a>
 
               <a
@@ -48,7 +45,7 @@ const AppFooter: React.FC = () => {
                 rel="noreferrer"
                 className="w-10 h-10 bg-[#2b2d38] rounded-full flex items-center justify-center hover:bg-[#FF0000] transition-all duration-300"
               >
-                <YoutubeFilled style={{ fontSize: "25px", color: "white" }} />
+                <YoutubeFilled className="!text-[25px] !text-white" />
               </a>
             </div>
           </Col>

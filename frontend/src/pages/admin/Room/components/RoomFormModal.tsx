@@ -96,7 +96,7 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
               rules={[{ required: true, message: "Vui lòng nhập số hàng ghế" }]}
             >
               <InputNumber
-                style={{ width: "100%" }}
+                className="!w-full"
                 min={1}
                 max={MAX_ROOM_ROWS}
                 precision={0}
@@ -112,7 +112,7 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
               ]}
             >
               <InputNumber
-                style={{ width: "100%" }}
+                className="!w-full"
                 min={1}
                 max={MAX_SEATS_PER_ROW}
                 precision={0}
@@ -126,7 +126,7 @@ const RoomFormModal: React.FC<RoomFormModalProps> = ({
         </Typography.Text>
 
         {isEditing && (
-          <Typography.Paragraph type="secondary" style={{ marginTop: 8 }}>
+          <Typography.Paragraph type="secondary" className="!mt-2">
             Thay đổi số ghế chỉ áp dụng cho các suất chiếu tạo sau này.
           </Typography.Paragraph>
         )}

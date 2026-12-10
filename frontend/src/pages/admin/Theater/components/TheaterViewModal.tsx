@@ -105,7 +105,7 @@ const TheaterViewModal: React.FC<TheaterViewModalProps> = ({
           </Form.Item>
         </Form>
 
-        <div style={{ marginBottom: 8 }}>
+        <div className="mb-2">
           <Typography.Text strong>
             Phòng chiếu ({rooms.length})
           </Typography.Text>

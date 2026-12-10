@@ -16,7 +16,6 @@ import TableActions from "@/components/TableActions";
 import type { ColumnsType } from "antd/es/table";
 import type { Theater, TheaterPayload } from "@/types/Theater";
 import theaterService from "@/services/theaterService";
-import axios from "axios";
 import { getErrorMessage } from "@/utils/getErrorMessage";
 import { usePagedList } from "@/hooks/usePagedList";
 import TheaterFormModal from "@/pages/admin/Theater/components/TheaterFormModal";
@@ -33,14 +32,8 @@ const AdminTheaterPage: React.FC = () => {
     pagination,
   } = usePagedList(theaterService.getPaged, {
     initialFilters: { search: "" },
-    onError: (err) => {
-      console.error("Load theaters error", err);
-      if (axios.isAxiosError(err) && err.response?.status === 401) {
-        message.error("Chưa xác thực (401). Vui lòng đăng nhập.");
-      } else {
-        message.error("Không thể tải danh sách rạp từ server");
-      }
-    },
+    onError: (err) =>
+      message.error(getErrorMessage(err, "Không thể tải danh sách rạp")),
   });
 
   const [isEditModalVisible, setIsEditModalVisible] = useState<boolean>(false);
@@ -100,13 +93,7 @@ const AdminTheaterPage: React.FC = () => {
       closeEditModal();
       reload();
     } catch (err) {
-      console.error("Save theater error", err);
-      message.error(
-        getErrorMessage(
-          err,
-          err instanceof Error && err.message ? err.message : "Lỗi khi lưu rạp",
-        ),
-      );
+      message.error(getErrorMessage(err, "Lỗi khi lưu rạp"));
     }
   };
 
@@ -117,10 +104,7 @@ const AdminTheaterPage: React.FC = () => {
       reload();
       message.success("Xóa rạp thành công");
     } catch (err) {
-      console.error("Delete theater error", err);
-      if (axios.isAxiosError(err) && err.response?.status === 401)
-        message.error("Không có quyền (401)");
-      else message.error("Xóa rạp thất bại");
+      message.error(getErrorMessage(err, "Xóa rạp thất bại"));
     }
   };
 
@@ -162,17 +146,17 @@ const AdminTheaterPage: React.FC = () => {
 
   return (
     <>
-      <Space direction="vertical" style={{ width: "100%" }} size="middle">
+      <Space direction="vertical" className="!w-full" size="middle">
         <Title level={3}>Quản lý Rạp</Title>
 
-        <Row style={{ width: "100%" }} align="middle" gutter={12}>
+        <Row className="!w-full" align="middle" gutter={12}>
           <Col>
             <Input.Search
               placeholder="Tìm kiếm theo tên, địa điểm"
               allowClear
               onSearch={(v) => setFilters({ search: v })}
               enterButton
-              style={{ width: 360, fontSize: 16 }}
+              className="!w-[360px] !text-[16px]"
             />
           </Col>
           <Col flex="auto" />

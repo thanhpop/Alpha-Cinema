@@ -84,8 +84,9 @@ const AdminShowtimeHookPage: React.FC = () => {
         setRooms(r);
       })
       .catch((err) => {
-        console.error(err);
-        message.error("Lỗi tải danh sách phim / rạp / phòng chiếu");
+        message.error(
+          getErrorMessage(err, "Lỗi tải danh sách phim / rạp / phòng chiếu"),
+        );
       });
 
     return () => {
@@ -154,7 +155,6 @@ const AdminShowtimeHookPage: React.FC = () => {
       closeEditModal();
       reload();
     } catch (err) {
-      console.error(err);
       message.error(getErrorMessage(err, "Lỗi khi lưu"));
     } finally {
       setSaving(false);
@@ -183,12 +183,7 @@ const AdminShowtimeHookPage: React.FC = () => {
             <img
               src={movie?.poster || POSTER_FALLBACK}
               alt={movie?.title ?? "poster"}
-              style={{
-                width: 40,
-                height: 60,
-                objectFit: "cover",
-                borderRadius: 4,
-              }}
+              className="w-10 h-15 object-cover rounded-sm"
               onError={(e) => {
                 (e.target as HTMLImageElement).src = POSTER_FALLBACK;
               }}
@@ -198,7 +193,7 @@ const AdminShowtimeHookPage: React.FC = () => {
               <Space size={6}>
                 <AgeRatingBadge rating={movie?.ageRating} />
                 {movie?.duration ? (
-                  <Text type="secondary" style={{ fontSize: 12 }}>
+                  <Text type="secondary" className="!text-[12px]">
                     {movie.duration} phút
                   </Text>
                 ) : null}
@@ -214,7 +209,7 @@ const AdminShowtimeHookPage: React.FC = () => {
       render: (_, r) => (
         <Space direction="vertical" size={0}>
           <Text>{theaters.find((t) => t.id === r.theaterId)?.name ?? "—"}</Text>
-          <Text type="secondary" style={{ fontSize: 12 }}>
+          <Text type="secondary" className="!text-[12px]">
             {r.roomName}
           </Text>
         </Space>
@@ -231,11 +226,11 @@ const AdminShowtimeHookPage: React.FC = () => {
             {r.endTime ? ` – ${r.endTime}` : ""}
           </Text>
           <Space size={6}>
-            <Text type="secondary" style={{ fontSize: 12 }}>
+            <Text type="secondary" className="!text-[12px]">
               {r.showDate}
             </Text>
             {r.isPast && (
-              <Tag style={{ marginInlineEnd: 0, fontSize: 11 }}>Đã chiếu</Tag>
+              <Tag className="!me-0 !text-[11px]">Đã chiếu</Tag>
             )}
           </Space>
         </Space>
@@ -259,14 +254,14 @@ const AdminShowtimeHookPage: React.FC = () => {
         return (
           <Tooltip title={`${sold} / ${total} ghế · ${percent}%`}>
             <div>
-              <Text style={{ fontSize: 12 }}>
+              <Text className="!text-[12px]">
                 {sold} / {total}
               </Text>
               <Progress
                 percent={percent}
                 size="small"
                 showInfo={false}
-                style={{ margin: 0 }}
+                className="!m-0"
               />
             </div>
           </Tooltip>
@@ -294,8 +289,8 @@ const AdminShowtimeHookPage: React.FC = () => {
 
   return (
     <>
-      <Space direction="vertical" style={{ width: "100%" }} size="middle">
-        <Title level={3} style={{ margin: 0 }}>
+      <Space direction="vertical" className="!w-full" size="middle">
+        <Title level={3} className="!m-0">
           Quản lý lịch chiếu
         </Title>
 
@@ -311,7 +306,7 @@ const AdminShowtimeHookPage: React.FC = () => {
               onChange={changeDate}
               format="DD/MM/YYYY"
               placeholder="Tất cả các ngày"
-              style={{ width: 170 }}
+              className="!w-[170px]"
             />
             <Button
               icon={<RightOutlined />}
@@ -331,7 +326,7 @@ const AdminShowtimeHookPage: React.FC = () => {
             showSearch
             optionFilterProp="label"
             placeholder="Tất cả rạp"
-            style={{ width: 200 }}
+            className="!w-[200px]"
             value={filters.theaterId}
             onChange={(v) => setFilters({ theaterId: v })}
             options={theaters.map((t) => ({ value: t.id, label: t.name }))}
@@ -342,7 +337,7 @@ const AdminShowtimeHookPage: React.FC = () => {
             showSearch
             optionFilterProp="label"
             placeholder="Tất cả phim"
-            style={{ width: 220 }}
+            className="!w-[220px]"
             value={filters.movieId}
             onChange={(v) => setFilters({ movieId: v })}
             options={movies.map((m) => ({ value: m.id, label: m.title }))}
@@ -362,7 +357,7 @@ const AdminShowtimeHookPage: React.FC = () => {
             placeholder="Tìm phim, rạp, phòng"
             allowClear
             onSearch={(v) => setFilters({ search: v })}
-            style={{ width: 240 }}
+            className="!w-[240px]"
           />
 
           <div className="ml-auto">

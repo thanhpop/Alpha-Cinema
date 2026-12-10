@@ -46,29 +46,13 @@ const MovieFormModal: React.FC<MovieFormModalProps> = ({
             {() => {
               const src = form.getFieldValue("poster");
               return (
-                <div
-                  style={{
-                    width: "100%",
-                    aspectRatio: "2 / 3",
-                    background: "#f5f5f5",
-                    borderRadius: 8,
-                    overflow: "hidden",
-                  }}
-                >
-                  <img
-                    src={src}
-                    style={{
-                      width: "100%",
-                      height: "100%",
-                      objectFit: "cover",
-                      display: "block",
-                    }}
-                  />
+                <div className="w-full aspect-[2/3] bg-[#f5f5f5] rounded-lg overflow-hidden">
+                  <img src={src} className="w-full h-full object-cover block" />
                 </div>
               );
             }}
           </Form.Item>
-          <div style={{ marginTop: 56 }} />
+          <div className="mt-14" />
           <Form.Item label="Poster (URL)" name="poster">
             <Input placeholder="URL ảnh poster " />
           </Form.Item>
@@ -103,7 +87,7 @@ const MovieFormModal: React.FC<MovieFormModalProps> = ({
                   { required: true, message: "Vui lòng nhập thời lượng" },
                 ]}
               >
-                <InputNumber style={{ width: "100%" }} />
+                <InputNumber className="!w-full" />
               </Form.Item>
             </Col>
             <Col span={12}>
@@ -130,7 +114,7 @@ const MovieFormModal: React.FC<MovieFormModalProps> = ({
           >
             <Select
               mode="tags"
-              style={{ width: "100%" }}
+              className="!w-full"
               placeholder="Thêm hoặc chọn thể loại"
             />
           </Form.Item>
@@ -162,7 +146,7 @@ const MovieFormModal: React.FC<MovieFormModalProps> = ({
                 ]}
               >
                 <DatePicker
-                  style={{ width: "100%" }}
+                  className="!w-full"
                   format="DD/MM/YYYY"
                   placeholder="Chọn ngày"
                 />
@@ -171,7 +155,7 @@ const MovieFormModal: React.FC<MovieFormModalProps> = ({
             <Col span={12}>
               <Form.Item label="Ngày kết thúc" name="endDate">
                 <DatePicker
-                  style={{ width: "100%" }}
+                  className="!w-full"
                   format="DD/MM/YYYY"
                   placeholder="Không bắt buộc"
                 />

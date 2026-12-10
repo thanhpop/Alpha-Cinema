@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import {
   Layout,
   Tabs,
@@ -46,6 +45,7 @@ import type {
   UserReservationSummary,
 } from "@/services/reservationService";
 import { usePagedList } from "@/hooks/usePagedList";
+import { useAuth } from "@/context/useAuth";
 
 const { Content } = Layout;
 const { Title, Text } = Typography;
@@ -82,7 +82,7 @@ interface BookingHistory {
 }
 
 const ProfilePage: React.FC = () => {
-  const navigate = useNavigate();
+  const { user: authUser } = useAuth();
   const [user, setUser] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const {
@@ -93,7 +93,8 @@ const ProfilePage: React.FC = () => {
   } = usePagedList(reservationService.getMyReservations, {
     initialFilters: { search: "" },
     initialPageSize: 5,
-    onError: () => message.error("Không thể tải lịch sử đặt vé"),
+    onError: (err) =>
+      message.error(getErrorMessage(err, "Không thể tải lịch sử đặt vé")),
   });
   const [summary, setSummary] = useState<UserReservationSummary>({
     totalTickets: 0,
@@ -104,25 +105,22 @@ const ProfilePage: React.FC = () => {
     reservationService
       .getMySummary()
       .then(setSummary)
-      .catch(() => message.error("Không thể tải thống kê đặt vé"));
+      .catch((err) =>
+        message.error(getErrorMessage(err, "Không thể tải thống kê đặt vé")),
+      );
   }, []);
 
   useEffect(() => {
-    const userStr = localStorage.getItem("user");
-    if (!userStr) {
-      navigate("/login");
-      return;
-    }
+    if (!authUser) return;
 
     userService
       .getMe()
       .then(setUser)
-      .catch(() => {
-        message.error("Không thể tải thông tin cá nhân");
-        const stored = JSON.parse(userStr);
+      .catch((err) => {
+        message.error(getErrorMessage(err, "Không thể tải thông tin cá nhân"));
         setUser({
-          id: stored.userId,
-          username: stored.username,
+          id: authUser.userId,
+          username: authUser.username,
           email: "",
           phone: null,
           gender: null,
@@ -130,7 +128,7 @@ const ProfilePage: React.FC = () => {
           dateOfBirthIso: null,
         });
       });
-  }, [navigate]);
+  }, [authUser]);
 
   const onFinishUpdateProfile = async (values: ProfileFormValues) => {
     setLoading(true);

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { message } from "antd";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 import { dashboardService, type DashboardResponse } from "@/services/dashboardService";
 
 export const useDashboard = () => {
@@ -11,7 +13,7 @@ export const useDashboard = () => {
       const res = await dashboardService.getDashboard();
       setData(res);
     } catch (err) {
-      console.error("Dashboard error:", err);
+      message.error(getErrorMessage(err, "Không thể tải dữ liệu thống kê"));
     } finally {
       setLoading(false);
     }

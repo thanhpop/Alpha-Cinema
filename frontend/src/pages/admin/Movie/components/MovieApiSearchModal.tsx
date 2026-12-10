@@ -17,13 +17,13 @@ const MovieApiSearchModal: React.FC<MovieApiSearchModalProps> = ({
   onClose,
 }) => (
   <Modal title="Tìm phim từ API" open={open} footer={null} onCancel={onClose}>
-    <Space direction="vertical" style={{ width: "100%" }}>
+    <Space direction="vertical" className="!w-full">
       <Input.Search
         placeholder="Nhập tên phim API"
         allowClear
         enterButton="Tìm"
         onSearch={onSearch}
-        style={{ width: "100%" }}
+        className="!w-full"
       />
       <List
         bordered
@@ -31,18 +31,18 @@ const MovieApiSearchModal: React.FC<MovieApiSearchModalProps> = ({
         renderItem={(item) => (
           <List.Item
             onClick={() => onSelect(item)}
-            style={{ cursor: "pointer" }}
+            className="!cursor-pointer"
           >
             <List.Item.Meta
               avatar={<Avatar shape="square" size={100} src={item.Poster} />}
-              title={<span style={{ fontWeight: 500 }}>{item.Title}</span>}
+              title={<span className="font-medium">{item.Title}</span>}
               description={
-                <span style={{ fontSize: 12, color: "#888" }}>{item.Year}</span>
+                <span className="text-[12px] text-[#888]">{item.Year}</span>
               }
             />
           </List.Item>
         )}
-        style={{ maxHeight: 400, overflowY: "auto" }}
+        className="!max-h-[400px] !overflow-y-auto"
       />
     </Space>
   </Modal>

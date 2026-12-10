@@ -33,6 +33,7 @@ import { useDashboard } from "@/hooks/useDashboard";
 import type { MoviePerformance } from "@/services/dashboardService";
 import type { TheaterPerformance } from "@/services/dashboardService";
 import { dashboardService } from "@/services/dashboardService";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 
 const { Title, Text } = Typography;
 
@@ -66,8 +67,7 @@ const AdminDashboard: React.FC = () => {
 
       message.success("Tải báo cáo thành công!");
     } catch (error) {
-      console.error("Export PDF error:", error);
-      message.error("Lỗi khi kết nối với máy chủ báo cáo.");
+      message.error(getErrorMessage(error, "Không thể xuất báo cáo"));
     } finally {
       setExporting(false);
       hide();
@@ -293,7 +293,7 @@ const AdminDashboard: React.FC = () => {
                   }
                   className="shadow-sm border-none rounded-xl h-full"
                 >
-                  <div style={{ width: "100%", height: 350 }}>
+                  <div className="w-full h-[350px]">
                     <ResponsiveContainer>
                       <AreaChart
                         data={data?.revenueChart || []}

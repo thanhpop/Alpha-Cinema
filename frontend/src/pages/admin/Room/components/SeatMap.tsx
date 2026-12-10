@@ -12,47 +12,25 @@ const SeatMap: React.FC<SeatMapProps> = ({ rowCount, seatsPerRow }) => {
   );
 
   const rowLabel = (label: string) => (
-    <div
-      style={{
-        width: 20,
-        textAlign: "center",
-        fontWeight: 600,
-        color: "#8c8c8c",
-      }}
-    >
+    <div className="w-5 text-center font-semibold text-[#8c8c8c]">
       {label}
     </div>
   );
 
   return (
-    <div style={{ overflowX: "auto", paddingBottom: 8 }}>
-      <div style={{ width: "max-content", margin: "0 auto" }}>
-        <div
-          style={{
-            margin: "0 28px 24px",
-            padding: "4px 0",
-            borderTop: "4px solid #8c8c8c",
-            borderRadius: "50% 50% 0 0 / 12px 12px 0 0",
-            textAlign: "center",
-            fontSize: 12,
-            fontWeight: 600,
-            letterSpacing: 2,
-            color: "#8c8c8c",
-          }}
-        >
+    <div className="overflow-x-auto pb-2">
+      <div className="w-max mx-auto my-0">
+        <div className="mt-0 mx-7 mb-6 py-1 px-0 border-t-4 border-t-[#8c8c8c] rounded-[50%_50%_0_0/12px_12px_0_0] text-center text-[12px] font-semibold tracking-[2px] text-[#8c8c8c]">
           MÀN HÌNH
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: GAP }}>
+        <div className="flex flex-col" style={{ gap: GAP }}>
           {rows.map((row) => (
-            <div
-              key={row}
-              style={{ display: "flex", alignItems: "center", gap: 8 }}
-            >
+            <div key={row} className="flex items-center gap-2">
               {rowLabel(row)}
               <div
+                className="grid"
                 style={{
-                  display: "grid",
                   gridTemplateColumns: `repeat(${seatsPerRow}, ${SEAT_SIZE}px)`,
                   gap: GAP,
                 }}
@@ -60,18 +38,9 @@ const SeatMap: React.FC<SeatMapProps> = ({ rowCount, seatsPerRow }) => {
                 {Array.from({ length: seatsPerRow }, (_, i) => (
                   <div
                     key={i}
+                    className="rounded-[8px_8px_3px_3px] border border-[#d9d9d9] bg-white text-[#595959] text-[11px] font-semibold flex items-center justify-center select-none"
                     style={{
                       height: SEAT_SIZE,
-                      borderRadius: "8px 8px 3px 3px",
-                      border: "1px solid #d9d9d9",
-                      background: "#fff",
-                      color: "#595959",
-                      fontSize: 11,
-                      fontWeight: 600,
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "center",
-                      userSelect: "none",
                     }}
                   >
                     {row}

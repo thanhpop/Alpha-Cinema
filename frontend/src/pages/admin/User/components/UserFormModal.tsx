@@ -86,7 +86,7 @@ const UserFormModal: React.FC<UserFormModalProps> = ({
         <Col span={24} md={12}>
           <Form.Item name="dateOfBirth" label="Ngày sinh">
             <DatePicker
-              style={{ width: "100%" }}
+              className="!w-full"
               format="DD/MM/YYYY"
               placeholder="Chọn ngày sinh"
               disabledDate={(d) => d.isAfter(dayjs(), "day")}

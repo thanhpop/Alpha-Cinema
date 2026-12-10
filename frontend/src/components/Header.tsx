@@ -25,10 +25,7 @@ const AppHeader: React.FC = () => {
   };
 
   return (
-    <Header
-      style={{ background: "#ffffff" }}
-      className="shadow-sm sticky top-0 z-50 flex items-center justify-between px-4 md:px-12 h-20 border-b border-gray-100"
-    >
+    <Header className="shadow-sm sticky top-0 z-50 flex items-center justify-between px-4 md:px-12 h-20 border-b border-gray-100 !bg-white">
       <div className="flex items-center gap-8">
         <div
           className="cursor-pointer flex items-center"
@@ -44,12 +41,7 @@ const AppHeader: React.FC = () => {
         <Menu
           mode="horizontal"
           selectedKeys={getSelectedKey()}
-          style={{
-            background: "transparent",
-            borderBottom: "none",
-            fontSize: 15,
-          }}
-          className="hidden md:flex min-w-[300px] font-medium"
+          className="hidden md:flex min-w-[300px] font-medium !bg-transparent !border-b-0 !text-[15px]"
           items={[
             { key: "home", label: "Trang Chủ", onClick: () => navigate("/") },
             {

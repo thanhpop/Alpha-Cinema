@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import DOMPurify from "dompurify";
 import { Layout, Typography, Tag, Spin, Button, Divider, Row, Col } from "antd";
 import { ArrowLeftOutlined, CalendarOutlined } from "@ant-design/icons";
 import { articleService } from "@/services/ArticleService";
@@ -104,7 +105,7 @@ export default function ArticleDetailPage() {
 
         <div
           className="prose max-w-none"
-          dangerouslySetInnerHTML={{ __html: article.content }}
+          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(article.content) }}
         />
 
         {otherArticles.length > 0 && (

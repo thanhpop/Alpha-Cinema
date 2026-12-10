@@ -24,7 +24,7 @@ const RoomSeatsModal: React.FC<RoomSeatsModalProps> = ({ room, onClose }) => (
   >
     {room && (
       <>
-        <Text type="secondary" style={{ display: "block", marginBottom: 16 }}>
+        <Text type="secondary" className="!block !mb-4">
           {room.rowCount} hàng × {room.seatsPerRow} ghế ={" "}
           <Text strong>{room.totalSeats} ghế</Text>
         </Text>

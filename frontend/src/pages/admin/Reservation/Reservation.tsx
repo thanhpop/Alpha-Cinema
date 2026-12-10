@@ -142,10 +142,10 @@ export default function ReservationPage() {
 
   return (
     <div>
-      <Title level={3} style={{ marginBottom: 24 }}>
+      <Title level={3} className="!mb-6">
         Quản lý đơn đặt vé
       </Title>
-      <Space style={{ marginBottom: 16 }}>
+      <Space className="!mb-4">
         <RangePicker
           format="DD/MM/YYYY"
           onChange={handleDateRangeChange}
@@ -154,7 +154,7 @@ export default function ReservationPage() {
         <InputNumber
           placeholder="Giá từ"
           min={0}
-          style={{ width: 140 }}
+          className="!w-[140px]"
           onChange={(value) =>
             setPriceRange(([, max]) => [value ?? null, max])
           }
@@ -163,7 +163,7 @@ export default function ReservationPage() {
         <InputNumber
           placeholder="Giá đến"
           min={0}
-          style={{ width: 140 }}
+          className="!w-[140px]"
           onChange={(value) =>
             setPriceRange(([min]) => [min, value ?? null])
           }
@@ -171,7 +171,7 @@ export default function ReservationPage() {
         <Select
           placeholder="Trạng thái"
           allowClear
-          style={{ width: 160 }}
+          className="!w-[160px]"
           onChange={(value) => setFilters({ status: value ?? null })}
           options={[
             { label: "CONFIRMED", value: "CONFIRMED" },
@@ -182,7 +182,7 @@ export default function ReservationPage() {
         <Select
           placeholder="Thanh toán"
           allowClear
-          style={{ width: 180 }}
+          className="!w-[180px]"
           onChange={(value) => setFilters({ paid: value ?? null })}
           options={[
             { label: "Đã thanh toán", value: true },

@@ -7,12 +7,6 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
 
   return {
-    define: {
-      global: 'window'
-    },
-    optimizeDeps: {
-      include: ['sockjs-client']
-    },
     plugins: [react(), tailwindcss()],
     server: {
       port: 4200,

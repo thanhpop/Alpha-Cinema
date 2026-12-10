@@ -7,6 +7,7 @@ import type { ColumnsType } from "antd/es/table";
 import type { Banner } from "@/types/Banner";
 import { bannerService } from "@/services/bannerService";
 import { usePagedList } from "@/hooks/usePagedList";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 import { Typography, Row, Col, Tag } from "antd";
 import BannerFormModal from "@/pages/admin/Banner/components/BannerFormModal";
 
@@ -42,8 +43,8 @@ export default function BannerPage() {
       setEditing(null);
       form.resetFields();
       fetchBanners();
-    } catch {
-      message.error("Thao tác thất bại");
+    } catch (err) {
+      message.error(getErrorMessage(err, "Lưu banner thất bại"));
     }
   };
 
@@ -64,12 +65,7 @@ export default function BannerPage() {
         <img
           src={url}
           alt="banner"
-          style={{
-            width: 280,
-            height: 140,
-            objectFit: "cover",
-            border: "1px solid #e5e7eb",
-          }}
+          className="w-70 h-35 object-cover border border-[#e5e7eb]"
         />
       ),
     },
@@ -104,9 +100,9 @@ export default function BannerPage() {
 
   return (
     <>
-      <Row justify="space-between" align="middle" style={{ marginBottom: 16 }}>
+      <Row justify="space-between" align="middle" className="!mb-4">
         <Col>
-          <Title level={3} style={{ margin: 0 }}>
+          <Title level={3} className="!m-0">
             Quản lý banner
           </Title>
         </Col>

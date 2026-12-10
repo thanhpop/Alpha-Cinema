@@ -12,7 +12,7 @@ const AddButton: React.FC<AddButtonProps> = ({ children, onClick }) => (
     type="primary"
     icon={<PlusOutlined />}
     onClick={onClick}
-    style={{ minWidth: 160 }}
+    className="!min-w-[160px]"
   >
     {children}
   </Button>

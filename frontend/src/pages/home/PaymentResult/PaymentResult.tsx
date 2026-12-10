@@ -62,7 +62,6 @@ export default function PaymentResult(): JSX.Element {
           await reservationService.cancelReservation(qp.txnRef);
         }
       } catch (err) {
-        console.error(err);
         message.error(
           getErrorMessage(err, "Có lỗi xảy ra khi xử lý giao dịch"),
         );
@@ -85,35 +84,17 @@ export default function PaymentResult(): JSX.Element {
   }, [secondsLeft, navigate]);
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 24,
-        background: "#f5f7fb",
-      }}
-    >
-      <div
-        style={{
-          background: "#fff",
-          padding: 40,
-          borderRadius: 12,
-          boxShadow: "0 6px 20px rgba(0,0,0,0.08)",
-          maxWidth: 560,
-          width: "100%",
-        }}
-      >
+    <div className="min-h-screen flex items-center justify-center p-6 bg-[#f5f7fb]">
+      <div className="bg-white p-10 rounded-xl shadow-[0_6px_20px_rgba(0,0,0,0.08)] max-w-[560px] w-full">
         <Result
           status={success ? "success" : "error"}
           title={
-            <span style={{ fontSize: 24, fontWeight: 600 }}>
+            <span className="text-[24px] font-semibold">
               {success ? "Thanh toán thành công" : "Thanh toán thất bại"}
             </span>
           }
           subTitle={
-            <span style={{ fontSize: 17 }}>
+            <span className="text-[17px]">
               {success
                 ? `Giao dịch ${qp.txnRef} đã được xử lý thành công.`
                 : `Giao dịch ${qp.txnRef} không thành công (mã: ${qp.responseCode}).`}
@@ -124,7 +105,7 @@ export default function PaymentResult(): JSX.Element {
               key="home"
               type="primary"
               size="large"
-              style={{ fontSize: 15, height: 46, padding: "0 28px" }}
+              className="!text-[15px] !h-[46px] !px-7 !py-0"
               onClick={() => navigate("/")}
             >
               Về trang chủ
@@ -132,10 +113,10 @@ export default function PaymentResult(): JSX.Element {
           ]}
         />
 
-        <div style={{ marginTop: 16, textAlign: "center" }}>
-          <Text type="secondary" style={{ fontSize: 15 }}>
+        <div className="mt-4 text-center">
+          <Text type="secondary" className="!text-[15px]">
             Trang sẽ tự động chuyển về trang chủ sau{" "}
-            <Text strong style={{ fontSize: 16 }}>
+            <Text strong className="!text-[16px]">
               {secondsLeft}
             </Text>{" "}
             giây.

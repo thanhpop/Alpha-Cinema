@@ -14,7 +14,7 @@ import {
 import AddButton from "@/components/AddButton";
 import TableActions from "@/components/TableActions";
 import type { ColumnsType } from "antd/es/table";
-import moment from "moment";
+import dayjs, { type Dayjs } from "dayjs";
 import axios from "axios";
 import { z } from "zod";
 import type { Movie, ApiMovie, AgeRating } from "@/types/Movie";
@@ -39,8 +39,8 @@ type MovieFormValues = Omit<
   Movie,
   "id" | "releaseDate" | "releaseDateIso" | "endDate" | "endDateIso"
 > & {
-  releaseDate: moment.Moment;
-  endDate?: moment.Moment | null;
+  releaseDate: Dayjs;
+  endDate?: Dayjs | null;
 };
 
 interface TmdbSearchItem {
@@ -70,9 +70,6 @@ interface TmdbMovieDetails {
   genres?: { name: string }[];
 }
 
-const isUnauthorized = (err: unknown) =>
-  axios.isAxiosError(err) && err.response?.status === 401;
-
 const MovieSchema = z.object({
   id: z.number(),
   title: z.string().min(1, "Tên phim không được để trống"),
@@ -100,14 +97,8 @@ const MoviePage: React.FC = () => {
     pagination,
   } = usePagedList(movieService.getPaged, {
     initialFilters: { search: "" },
-    onError: (err) => {
-      console.error("Load movies error", err);
-      if (isUnauthorized(err)) {
-        message.error("Chưa xác thực (401). Vui lòng đăng nhập.");
-      } else {
-        message.error("Không thể tải danh sách phim từ server");
-      }
-    },
+    onError: (err) =>
+      message.error(getErrorMessage(err, "Không thể tải danh sách phim")),
   });
   const [isEditModalVisible, setIsEditModalVisible] = useState<boolean>(false);
   const [isViewModalVisible, setIsViewModalVisible] = useState<boolean>(false);
@@ -139,10 +130,10 @@ const MoviePage: React.FC = () => {
       duration: record.duration,
       language: record.language,
       releaseDate: record.releaseDateIso
-        ? moment(record.releaseDateIso, "YYYY-MM-DD")
+        ? dayjs(record.releaseDateIso)
         : undefined,
       endDate: record.endDateIso
-        ? moment(record.endDateIso, "YYYY-MM-DD")
+        ? dayjs(record.endDateIso)
         : undefined,
       ageRating: record.ageRating,
       poster: record.poster,
@@ -227,24 +218,16 @@ const MoviePage: React.FC = () => {
       }
 
       if (editingId) {
-        const updated = await movieService.updateMovie(editingId, payload);
-        console.log("updated from API:", updated);
+        await movieService.updateMovie(editingId, payload);
         message.success("Cập nhật phim thành công");
       } else {
-        const created = await movieService.createMovie(payload);
-        console.log("[MoviePage] create response:", created);
+        await movieService.createMovie(payload);
         message.success("Thêm phim thành công");
       }
       closeEditModal();
       reload();
     } catch (err) {
-      console.error(err);
-      message.error(
-        getErrorMessage(
-          err,
-          err instanceof Error && err.message ? err.message : "Lỗi khi lưu phim",
-        ),
-      );
+      message.error(getErrorMessage(err, "Lỗi khi lưu phim"));
     }
   };
 
@@ -254,9 +237,7 @@ const MoviePage: React.FC = () => {
       reload();
       message.success("Xóa phim thành công");
     } catch (err) {
-      console.error("Delete error", err);
-      if (isUnauthorized(err)) message.error("Không có quyền (401)");
-      else message.error("Xóa phim thất bại");
+      message.error(getErrorMessage(err, "Xóa phim thất bại"));
     }
   };
 
@@ -354,7 +335,7 @@ const MoviePage: React.FC = () => {
         duration: runtime,
         language: langLabel,
         releaseDate: releaseDateStr
-          ? moment(releaseDateStr, "YYYY-MM-DD")
+          ? dayjs(releaseDateStr)
           : undefined,
         endDate: undefined,
         imdbId: imdbFromTmdb,
@@ -388,12 +369,7 @@ const MoviePage: React.FC = () => {
         <img
           src={poster}
           alt="poster"
-          style={{
-            width: 96,
-            height: 144,
-            objectFit: "cover",
-            borderRadius: 4,
-          }}
+          className="w-24 h-36 object-cover rounded-sm"
         />
       ),
     },
@@ -442,16 +418,16 @@ const MoviePage: React.FC = () => {
 
   return (
     <>
-      <Space direction="vertical" style={{ width: "100%" }} size="middle">
+      <Space direction="vertical" className="!w-full" size="middle">
         <Title level={3}>Quản lý Phim</Title>
-        <Row style={{ width: "100%" }} align="middle" gutter={12}>
+        <Row className="!w-full" align="middle" gutter={12}>
           <Col>
             <Input.Search
               placeholder="Tìm kiếm phim"
               allowClear
               onSearch={(value) => setFilters({ search: value })}
               enterButton
-              style={{ width: 400, fontSize: "16px" }}
+              className="!w-[400px] !text-[16px]"
             />
           </Col>
           <Col flex="auto" />

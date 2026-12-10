@@ -54,13 +54,6 @@ export default function QuillEditor({ value, onChange }: Props) {
   }, [value]);
 
   return (
-    <div
-      ref={editorRef}
-      style={{
-        minHeight: 280,
-        background: "#fff",
-        borderRadius: 6,
-      }}
-    />
+    <div ref={editorRef} className="min-h-70 bg-white rounded-md" />
   );
 }

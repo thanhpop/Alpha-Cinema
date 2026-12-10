@@ -14,14 +14,8 @@ import { getErrorMessage } from "@/utils/getErrorMessage";
 const PASSWORD_MIN_LENGTH = 6;
 const PASSWORD_MAX_LENGTH = 100;
 
-const gradientButtonStyle: React.CSSProperties = {
-  backgroundImage:
-    "linear-gradient(to right, #0a64a7 0%, #258dcf 51%, #3db1f3 100%)",
-  border: "none",
-  color: "white",
-  fontWeight: 600,
-  boxShadow: "0 4px 15px rgba(37, 141, 207, 0.3)",
-};
+const gradientButtonClass =
+  "!bg-[linear-gradient(to_right,#0a64a7_0%,#258dcf_51%,#3db1f3_100%)] !border-none !text-white !font-semibold !shadow-[0_4px_15px_rgba(37,141,207,0.3)]";
 
 const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -70,10 +64,7 @@ const ResetPassword: React.FC = () => {
   };
 
   return (
-    <div
-      className="flex flex-col items-center justify-center py-10 px-4 sm:px-6 lg:px-8"
-      style={{ minHeight: "calc(100vh - 64px)" }}
-    >
+    <div className="flex flex-col items-center justify-center py-10 px-4 sm:px-6 lg:px-8 min-h-[calc(100vh-64px)]">
       <div className="w-full max-w-xl bg-white rounded-2xl shadow-xl overflow-hidden">
         <div className="px-8 pt-8 pb-2 text-center">
           <h1 className="text-2xl font-bold text-[#03599d] mb-2">
@@ -156,8 +147,7 @@ const ResetPassword: React.FC = () => {
                   block
                   size="large"
                   loading={submitting}
-                  style={gradientButtonStyle}
-                  className="h-12 text-base hover:opacity-90 transition-opacity"
+                  className={`h-12 text-base hover:opacity-90 transition-opacity ${gradientButtonClass}`}
                 >
                   ĐẶT LẠI MẬT KHẨU
                 </Button>

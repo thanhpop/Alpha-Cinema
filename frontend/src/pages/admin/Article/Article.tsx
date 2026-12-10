@@ -13,6 +13,7 @@ import type { ColumnsType } from "antd/es/table";
 import { articleService } from "@/services/ArticleService";
 import type { Article } from "@/types/Article";
 import { usePagedList } from "@/hooks/usePagedList";
+import { getErrorMessage } from "@/utils/getErrorMessage";
 import ArticleFormModal from "@/pages/admin/Article/components/ArticleFormModal";
 
 const { Title } = Typography;
@@ -68,8 +69,8 @@ export default function ArticleManagementPage() {
 
       setOpen(false);
       fetchArticles();
-    } catch {
-      message.error("Thao tác thất bại");
+    } catch (err) {
+      message.error(getErrorMessage(err, "Lưu bài viết thất bại"));
     }
   };
 
@@ -78,8 +79,8 @@ export default function ArticleManagementPage() {
       await articleService.delete(id);
       message.success("Xóa bài viết thành công");
       fetchArticles();
-    } catch {
-      message.error("Xóa thất bại");
+    } catch (err) {
+      message.error(getErrorMessage(err, "Xóa bài viết thất bại"));
     }
   };
 
@@ -93,7 +94,7 @@ export default function ArticleManagementPage() {
           src={url}
           width={100}
           height={60}
-          style={{ objectFit: "cover", borderRadius: 6 }}
+          className="!object-cover !rounded-[6px]"
         />
       ),
     },

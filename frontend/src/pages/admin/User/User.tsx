@@ -152,7 +152,7 @@ const UserManagementPage: React.FC = () => {
       <Search
         placeholder="Tìm theo username, email hoặc số điện thoại"
         allowClear
-        style={{ width: 360, marginBottom: 16 }}
+        className="!w-[360px] !mb-4"
         enterButton
         onChange={(e) => setSearchText(e.target.value)}
       />

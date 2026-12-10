@@ -184,17 +184,17 @@ const AdminRoomPage: React.FC = () => {
 
   return (
     <>
-      <Space direction="vertical" style={{ width: "100%" }} size="middle">
+      <Space direction="vertical" className="!w-full" size="middle">
         <Title level={3}>Quản lý phòng chiếu</Title>
 
-        <Row style={{ width: "100%" }} align="middle" gutter={12}>
+        <Row className="!w-full" align="middle" gutter={12}>
           <Col>
             <Input.Search
               placeholder="Tìm kiếm theo tên phòng, tên rạp"
               allowClear
               onSearch={(v) => setFilters({ search: v })}
               enterButton
-              style={{ width: 360, fontSize: 16 }}
+              className="!w-[360px] !text-[16px]"
             />
           </Col>
           <Col>
@@ -203,7 +203,7 @@ const AdminRoomPage: React.FC = () => {
               allowClear
               showSearch
               optionFilterProp="label"
-              style={{ width: 240 }}
+              className="!w-[240px]"
               value={theaterId}
               onChange={changeTheaterFilter}
               options={theaters.map((t) => ({ value: t.id, label: t.name }))}

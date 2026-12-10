@@ -168,19 +168,14 @@ const ShowtimeFormModal: React.FC<ShowtimeFormModalProps> = ({
                   <img
                     src={m.poster || POSTER_FALLBACK}
                     alt={m.title}
-                    style={{
-                      width: 32,
-                      height: 48,
-                      objectFit: "cover",
-                      borderRadius: 4,
-                    }}
+                    className="w-8 h-12 object-cover rounded-sm"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src = POSTER_FALLBACK;
                     }}
                   />
                   <Space direction="vertical" size={0}>
                     <span>{m.title}</span>
-                    <Text type="secondary" style={{ fontSize: 12 }}>
+                    <Text type="secondary" className="!text-[12px]">
                       {m.duration} phút
                     </Text>
                   </Space>
@@ -237,7 +232,7 @@ const ShowtimeFormModal: React.FC<ShowtimeFormModalProps> = ({
               label="Ngày chiếu"
               rules={[{ required: true, message: "Vui lòng chọn ngày chiếu" }]}
             >
-              <DatePicker format="DD/MM/YYYY" style={{ width: "100%" }} />
+              <DatePicker format="DD/MM/YYYY" className="!w-full" />
             </Form.Item>
           </Col>
           <Col span={12}>
@@ -255,7 +250,7 @@ const ShowtimeFormModal: React.FC<ShowtimeFormModalProps> = ({
                 format="HH:mm"
                 minuteStep={5}
                 needConfirm={false}
-                style={{ width: "100%" }}
+                className="!w-full"
               />
             </Form.Item>
           </Col>
@@ -263,13 +258,13 @@ const ShowtimeFormModal: React.FC<ShowtimeFormModalProps> = ({
 
         {roomId && dateIso && (
           <div className="mb-4 rounded-lg border border-gray-200 bg-gray-50 p-3">
-            <Text strong style={{ fontSize: 13 }}>
+            <Text strong className="!text-[13px]">
               Lịch của phòng trong ngày {dayjs(dateIso).format("DD/MM/YYYY")}
             </Text>
             <Spin spinning={loadingDay} size="small">
               <div className="mt-2 flex flex-wrap gap-2">
                 {busySlots.length === 0 ? (
-                  <Text type="secondary" style={{ fontSize: 13 }}>
+                  <Text type="secondary" className="!text-[13px]">
                     {loadingDay ? "Đang tải..." : "Phòng còn trống cả ngày."}
                   </Text>
                 ) : (
@@ -277,7 +272,7 @@ const ShowtimeFormModal: React.FC<ShowtimeFormModalProps> = ({
                     <Tag
                       key={b.id}
                       color={conflicts.some((c) => c.id === b.id) ? "red" : "blue"}
-                      style={{ marginInlineEnd: 0 }}
+                      className="!me-0"
                     >
                       {formatMinutes(b.start)}–{formatMinutes(b.end)} · {b.title}
                     </Tag>
@@ -304,7 +299,7 @@ const ShowtimeFormModal: React.FC<ShowtimeFormModalProps> = ({
           rules={[{ required: true, message: "Vui lòng nhập giá vé" }]}
         >
           <InputNumber<number>
-            style={{ width: "100%" }}
+            className="!w-full"
             min={0}
             step={5000}
             formatter={(v) => `${v ?? ""}`.replace(/\B(?=(\d{3})+(?!\d))/g, ".")}

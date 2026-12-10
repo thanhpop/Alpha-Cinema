@@ -95,28 +95,16 @@ const AdminLayout: React.FC = () => {
   const headerHeight = 64;
 
   return (
-    <Layout style={{ minHeight: "100vh" }}>
+    <Layout className="!min-h-screen">
       <Header
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: headerHeight,
-          zIndex: 1000,
-          background: "#1677ff",
-          padding: "0 20px",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          boxShadow: "0 2px 4px rgba(0,0,0,0.15)",
-        }}
+        className="!fixed !top-0 !left-0 !right-0 !z-[1000] !bg-[#1677ff] !px-5 !py-0 !flex !justify-between !items-center !shadow-[0_2px_4px_rgba(0,0,0,0.15)]"
+        style={{ height: headerHeight }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <img src={logo} alt="logo" style={{ height: 100 }} />
+        <div className="flex items-center gap-3">
+          <img src={logo} alt="logo" className="h-[100px]" />
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+        <div className="flex items-center gap-3">
           <Dropdown
             trigger={["click"]}
             open={userMenuOpen}
@@ -143,7 +131,7 @@ const AdminLayout: React.FC = () => {
               <Avatar
                 size={40}
                 icon={<UserOutlined />}
-                style={{ backgroundColor: "#fff", color: "#1677ff" }}
+                className="!bg-white !text-[#1677ff]"
               />
               <div className="flex flex-col leading-tight">
                 <span className="text-xs text-white/80">Xin chào,</span>
@@ -152,10 +140,8 @@ const AdminLayout: React.FC = () => {
                 </span>
               </div>
               <DownOutlined
+                className="!text-[11px] !opacity-85 ![transition:transform_0.2s]"
                 style={{
-                  fontSize: 11,
-                  opacity: 0.85,
-                  transition: "transform 0.2s",
                   transform: userMenuOpen ? "rotate(180deg)" : "none",
                 }}
               />
@@ -176,46 +162,31 @@ const AdminLayout: React.FC = () => {
 
       <Sider
         width={siderWidth}
+        className="!fixed !left-0 !overflow-auto"
         style={{
-          position: "fixed",
           top: headerHeight,
-          left: 0,
           height: `calc(100vh - ${headerHeight}px)`,
-          overflow: "auto",
         }}
       >
-        <div
-          style={{ display: "flex", flexDirection: "column", height: "100%" }}
-        >
-          <div style={{ flex: 1, overflowY: "auto", overflowX: "hidden" }}>
+        <div className="flex flex-col h-full">
+          <div className="flex-1 overflow-y-auto overflow-x-hidden">
             <Menu
               theme="dark"
               mode="inline"
               selectedKeys={[String(selected)]}
               items={items}
-              style={{ fontSize: "16px", fontWeight: "500", padding: "8px 0" }}
+              className="!text-[16px] !font-medium !py-2 !px-0"
             />
           </div>
 
-          <div
-            style={{
-              padding: "16px",
-              borderTop: "1px solid rgba(255, 255, 255, 0.1)",
-            }}
-          >
+          <div className="p-4 border-t border-t-[rgba(255,255,255,0.1)]">
             <Button
               type="primary"
               danger
               block
               icon={<LogoutOutlined />}
               onClick={handleLogout}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "16px",
-                fontWeight: "500",
-              }}
+              className="!flex !items-center !justify-center !text-[16px] !font-medium"
             >
               Đăng xuất
             </Button>
@@ -225,11 +196,8 @@ const AdminLayout: React.FC = () => {
 
       <Layout style={{ marginLeft: siderWidth, marginTop: headerHeight }}>
         <Content
+          className="!m-5 !p-6 !bg-white !rounded-lg"
           style={{
-            margin: 20,
-            padding: 24,
-            background: "#fff",
-            borderRadius: 8,
             minHeight: `calc(100vh - ${headerHeight + 40}px)`,
           }}
         >
