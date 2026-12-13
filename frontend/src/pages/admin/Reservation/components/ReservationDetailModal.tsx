@@ -27,8 +27,8 @@ const ReservationDetailModal: React.FC<ReservationDetailModalProps> = ({
           {reservation.userId}
         </Descriptions.Item>
 
-        <Descriptions.Item label="ID suất chiếu">
-          {reservation.showtimeId}
+        <Descriptions.Item label="Phim">
+          {reservation.movieName ?? "-"}
         </Descriptions.Item>
 
         <Descriptions.Item label="Thời gian đặt">

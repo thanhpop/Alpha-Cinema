@@ -31,7 +31,7 @@ namespace backend.Service.Implementations
             var q = _context.Articles.AsNoTracking();
 
             if (query.Keyword is { } kw)
-                q = q.Where(n => n.Title.Contains(kw));
+                q = q.Where(n => n.Title.Contains(kw) || n.Summary.Contains(kw));
 
             var paged = await q
                 .OrderByDescending(n => n.CreatedAt)

@@ -53,7 +53,7 @@ const STATUS_OPTIONS: { label: string; value: ShowtimeStatus | "all" }[] = [
 const AdminShowtimeHookPage: React.FC = () => {
   const { items, loading, filters, setFilters, reload, pagination } =
     usePagedList<Showtime, ShowtimeFilters>(showtimeService.getPaged, {
-      initialFilters: { search: "", date: dayjs().format(ISO_DATE) },
+      initialFilters: { search: "" },
       onError: (err) => {
         console.error(err);
         message.error("Lỗi tải dữ liệu");
@@ -103,7 +103,6 @@ const AdminShowtimeHookPage: React.FC = () => {
     form.resetFields();
     setEditing(null);
     form.setFieldsValue({
-      price: 0,
       theaterId: filters.theaterId,
       movieId: filters.movieId,
       showDate: selectedDate,
@@ -277,7 +276,6 @@ const AdminShowtimeHookPage: React.FC = () => {
         return (
           <TableActions
             onEdit={() => openEditModal(r)}
-            editDisabled={r.isPast}
             onDelete={() => handleDelete(r.id)}
             deleteDisabled={hasTickets}
             deleteTitle="Xóa lịch chiếu?"

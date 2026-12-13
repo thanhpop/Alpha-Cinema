@@ -296,7 +296,10 @@ const ShowtimeFormModal: React.FC<ShowtimeFormModalProps> = ({
         <Form.Item
           name="price"
           label="Giá vé (VNĐ)"
-          rules={[{ required: true, message: "Vui lòng nhập giá vé" }]}
+          rules={[
+            { required: true, message: "Vui lòng nhập giá vé" },
+            { type: "number", min: 1, message: "Giá vé phải lớn hơn 0" },
+          ]}
         >
           <InputNumber<number>
             className="!w-full"

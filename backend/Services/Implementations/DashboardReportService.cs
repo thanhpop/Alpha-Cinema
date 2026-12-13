@@ -23,7 +23,7 @@ namespace backend.Service.Implementations
                 {
                     page.Size(PageSizes.A4);
                     page.PageColor(QuestPDF.Helpers.Colors.White);
-                    page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Verdana"));
+                    page.DefaultTextStyle(x => x.FontSize(10).FontFamily("Lato"));
 
                     page.Header().Background(QuestPDF.Helpers.Colors.Blue.Medium)
                         .PaddingHorizontal(20)

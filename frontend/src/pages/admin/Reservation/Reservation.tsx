@@ -82,10 +82,19 @@ export default function ReservationPage() {
       width: 220,
     },
     {
-      title: " ID Suất chiếu ",
-      dataIndex: "showtimeId",
-      key: "showtimeId",
-      width: 120,
+      title: "Suất chiếu",
+      key: "showtime",
+      width: 260,
+      render: (_, record) => (
+        <div>
+          <div className="font-medium">{record.movieName ?? "-"}</div>
+          <div className="text-xs text-gray-500">
+            {[record.showDateTimeText, record.theaterName, record.roomName]
+              .filter(Boolean)
+              .join(" · ")}
+          </div>
+        </div>
+      ),
     },
     {
       title: "Thời gian đặt",

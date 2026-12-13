@@ -133,8 +133,8 @@ const AdminLayout: React.FC = () => {
                 icon={<UserOutlined />}
                 className="!bg-white !text-[#03599d]"
               />
-              <div className="flex flex-col leading-tight">
-                <span className="text-xs text-white/80">Xin chào,</span>
+              <div className="flex items-baseline gap-1 leading-tight whitespace-nowrap">
+                <span className="text-[15px] text-white/80">Xin chào,</span>
                 <span className="text-[15px] font-semibold max-w-[160px] truncate">
                   {displayName}
                 </span>

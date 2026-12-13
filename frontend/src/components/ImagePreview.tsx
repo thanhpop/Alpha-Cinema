@@ -6,7 +6,9 @@ const DEBOUNCE_MS = 400;
 
 type LoadResult = { url: string; ok: boolean };
 
-const ImagePreview: React.FC<{ url?: string }> = ({ url }) => {
+type Props = { url?: string; errorHint?: string };
+
+const ImagePreview: React.FC<Props> = ({ url, errorHint }) => {
   const [debouncedUrl, setDebouncedUrl] = useState(url?.trim() ?? "");
   const [result, setResult] = useState<LoadResult | null>(null);
 
@@ -31,7 +33,7 @@ const ImagePreview: React.FC<{ url?: string }> = ({ url }) => {
       <img
         key={debouncedUrl}
         src={debouncedUrl}
-        alt="Xem trước banner"
+        alt="Xem trước ảnh"
         referrerPolicy="no-referrer"
         onLoad={() => setResult({ url: debouncedUrl, ok: true })}
         onError={() => setResult({ url: debouncedUrl, ok: false })}
@@ -46,7 +48,7 @@ const ImagePreview: React.FC<{ url?: string }> = ({ url }) => {
         <div className="absolute inset-0 flex flex-col items-center justify-center text-red-500 gap-1 px-4 text-center">
           <WarningOutlined className="!text-[28px]" />
           <span className="text-sm">
-            Không tải được ảnh từ link này. Banner sẽ bị ẩn ở trang chủ.
+            Không tải được ảnh từ link này.{errorHint ? ` ${errorHint}` : ""}
           </span>
         </div>
       )}

@@ -1,12 +1,11 @@
 import { Modal, Form, Input, Select, Switch } from "antd";
 import type { FormInstance } from "antd";
-import ImagePreview from "./ImagePreview";
+import ImagePreview from "@/components/ImagePreview";
 
 interface BannerFormModalProps {
   open: boolean;
   isEditing: boolean;
   form: FormInstance;
-  // Tổng số banner hiện có, dùng để sinh các vị trí hiển thị 1..total+1
   totalBanners: number;
   saving: boolean;
   onOk: () => void;
@@ -37,6 +36,7 @@ const BannerFormModal: React.FC<BannerFormModalProps> = ({
       open={open}
       title={isEditing ? "Sửa banner" : "Thêm banner"}
       onOk={onOk}
+      okText="Lưu"
       onCancel={onCancel}
       confirmLoading={saving}
     >
@@ -50,7 +50,10 @@ const BannerFormModal: React.FC<BannerFormModalProps> = ({
         </Form.Item>
 
         <Form.Item label="Xem trước">
-          <ImagePreview url={imageUrl} />
+          <ImagePreview
+            url={imageUrl}
+            errorHint="Banner sẽ bị ẩn ở trang chủ."
+          />
         </Form.Item>
 
         <Form.Item name="title" label="Tiêu đề">

@@ -359,9 +359,9 @@ const ProfilePage: React.FC = () => {
 
   return (
     <Content className="py-8">
-      <div className="max-w-6xl mx-auto px-4">
+      <div className="max-w-7xl mx-auto px-4">
         <Row gutter={[24, 24]}>
-          <Col xs={24} lg={8}>
+          <Col xs={24} lg={7}>
             <Card className="shadow-sm border-gray-200 text-center">
               <div className="flex flex-col items-center">
                 <Avatar
@@ -401,7 +401,7 @@ const ProfilePage: React.FC = () => {
             </Card>
           </Col>
 
-          <Col xs={24} lg={16}>
+          <Col xs={24} lg={17}>
             <Card className="shadow-sm border-gray-200 min-h-[500px]">
               <Tabs defaultActiveKey="1" items={items} />
             </Card>

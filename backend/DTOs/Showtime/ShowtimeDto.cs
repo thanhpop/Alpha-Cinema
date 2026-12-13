@@ -45,6 +45,7 @@ namespace backend.DTO.Showtime
 
         public bool IsPast { get; set; }
 
+        [Range(1, double.MaxValue, ErrorMessage = "Giá vé phải lớn hơn 0.")]
         public decimal Price { get; set; }
 
         public int TotalSeats { get; set; }
